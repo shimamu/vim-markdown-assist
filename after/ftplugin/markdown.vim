@@ -25,6 +25,10 @@ setlocal formatoptions+=n
 " GFM Spec 4. Leaf blocks {{{1
 " 4.2 ATX headings {{{2
 " feat: heading insertion (normal mode) {{{3
+" constants {{{4
+" The number of spaces after a Markdown list marker.
+let s:MD_MARKER_SPACE_LEN = 1
+
 " s:md_insert_heading() {{{4
 function! s:md_insert_heading(count) abort
   let l:line = getline('.')
@@ -38,7 +42,7 @@ function! s:md_insert_heading(count) abort
   let l:line = repeat('#', l:next_level) . ' ' . l:line
 
   call setline('.', l:line)
-  call cursor(line('.'), l:col - l:current_mark_len + l:next_level + 1)
+  call cursor(line('.'), l:col - l:current_mark_len + l:next_level + s:MD_MARKER_SPACE_LEN)
 endfunction
 
 nnoremap <buffer> <Leader>mhi :<C-u>call <SID>md_insert_heading(v:count1)<CR>
@@ -536,7 +540,7 @@ function! s:md_table_move_column(direction) abort
     let l:cell_start_col = match(l:target_line, '|', l:cell_start_col) + 1
   endfor
 
-  call cursor(l:lnum, l:cell_start_col + 1 + l:cursor_offset)
+  call cursor(l:lnum, l:cell_start_col + s:MD_MARKER_SPACE_LEN + l:cursor_offset)
 endfunction
 
 nnoremap <buffer> <Leader>mtmh :<C-u>call <SID>md_table_move_column(-1)<CR>
