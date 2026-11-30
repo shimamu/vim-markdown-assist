@@ -2016,7 +2016,7 @@ endfunction
 " s:insert_wrapper() {{{4
 function! s:insert_wrapper(line, start_byte_idx, end_byte_idx, wrapper, mode) abort
   let l:prefix = strpart(a:line, 0, a:start_byte_idx)
-  let l:middle = strpart(a:line, a:start_byte_idx, a:end_byte_idx - a:start_byte)
+  let l:middle = strpart(a:line, a:start_byte_idx, a:end_byte_idx - a:start_byte_idx)
   let l:suffix = strpart(a:line, a:end_byte_idx)
 
   if a:mode ==# 'start'
