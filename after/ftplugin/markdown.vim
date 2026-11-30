@@ -65,7 +65,7 @@ function! s:md_unwrap_heading(count) abort
   let l:space_len = 0
   if l:next_level > 0
     let l:line = repeat('#', l:next_level) . ' ' . l:line
-    let l:space_len = 1
+    let l:space_len = s:MD_MARKER_SPACE_LEN
   endif
 
   call setline('.', l:line)
@@ -98,11 +98,11 @@ nnoremap <buffer> <Leader>mhd :<C-u>call <SID>md_delete_heading()<CR>
 const s:MD_FENCED_CODE_BLOCK = '```'
 
 " s:md_wrap_fenced_code_block() {{{4
-function! s:md_wrap_fenced_code_block(start, end) abort
-  call append(a:start - 1, s:MD_FENCED_CODE_BLOCK)
-  call append(a:end + 1, s:MD_FENCED_CODE_BLOCK)
+function! s:md_wrap_fenced_code_block(start_lnum, end_lnum) abort
+  call append(a:end_lnum, s:MD_FENCED_CODE_BLOCK)
+  call append(s:prev(a:start_lnum), s:MD_FENCED_CODE_BLOCK)
 
-  call cursor(a:start + 1, 1)
+  call cursor(s:next(line('.')), col('.'))
 endfunction
 
 nnoremap <buffer> <Leader>mfw :<C-u>call <SID>md_wrap_fenced_code_block(line('.'), line('.'))<CR>
@@ -132,7 +132,7 @@ xnoremap <buffer> <Leader>mRi :<C-u>'<,'>call <SID>md_insert_link_reference_defi
 function! s:md_insert_link_label(findstart, base) abort
   if a:findstart
     " Return the cursor position as the start of completion.
-    return col('.') - 1
+    return s:to_byte_idx(col('.'))
   endif
 
   let l:matches = []
@@ -230,8 +230,8 @@ endfunction
 function! s:convert_csv_to_table(start_lnum, end_lnum)
   let l:lines = getline(a:start_lnum, a:end_lnum)
   let l:table = []
-  let l:has_previous_table = a:start_lnum > 1
-        \ && s:is_table_line(a:start_lnum - 1)
+  let l:has_previous_table = (1 < a:start_lnum)
+        \ && s:is_table_line(s:prev(a:start_lnum))
 
   for l:line in l:lines
     let l:line = substitute(l:line, '\s*,\s*', ' | ', 'g')
@@ -261,7 +261,7 @@ endfunction
 
 " s:replace_lines() {{{4
 function! s:replace_lines(start_lnum, end_lnum, lines)
-  call append(a:start_lnum - 1, a:lines)
+  call append(s:prev(a:start_lnum), a:lines)
   call deletebufline('%',
         \ a:start_lnum + len(a:lines),
         \ a:start_lnum + len(a:lines) + a:end_lnum - a:start_lnum)
@@ -373,11 +373,11 @@ function! s:get_table_range(lnum)
   let l:start_lnum = a:lnum
   let l:end_lnum = a:lnum
 
-  while l:start_lnum > 1 && s:is_table_line(l:start_lnum - 1)
+  while 1 < l:start_lnum && s:is_table_line(s:prev(l:start_lnum))
     let l:start_lnum -= 1
   endwhile
 
-  while l:end_lnum < line('$') && s:is_table_line(l:end_lnum + 1)
+  while l:end_lnum < line('$') && s:is_table_line(s:next(l:end_lnum))
     let l:end_lnum += 1
   endwhile
 
@@ -421,10 +421,10 @@ function! s:md_table_add_column(side)
   endif
 
   let l:lnum = line('.')
-  let l:prefix = strpart(getline('.'), 0, col('.') - 1)
+  let l:prefix = strpart(getline('.'), 0, s:prev(col('.')))
   let l:column_idx = max([
         \ 0,
-        \ count(split(l:prefix, '\zs'), '|') - 1,
+        \ s:to_idx(count(split(l:prefix, '\zs'), '|')),
         \ ])
 
   " Fill missing cells before adding a column.
@@ -436,7 +436,7 @@ function! s:md_table_add_column(side)
   let l:formatted = []
   let l:insert_column_idx = a:side ==# s:MD_ALIGNMENT_LEFT
         \ ? l:column_idx
-        \ : l:column_idx + 1
+        \ : s:next(l:column_idx)
 
   for l:line in l:lines
     let l:cells = s:parse_table_row(l:line)
@@ -459,10 +459,10 @@ function! s:md_table_add_column(side)
   let l:separator_col = 1
 
   for l:i in range(l:insert_column_idx)
-    let l:separator_col = stridx(l:header_line, '|', l:separator_col) + 1
+    let l:separator_col = s:to_col(stridx(l:header_line, '|', l:separator_col))
   endfor
 
-  call cursor(l:start_lnum, l:separator_col + 2)
+  call cursor(l:start_lnum, s:next(l:separator_col + s:MD_MARKER_SPACE_LEN))
 endfunction
 
 execute 'nnoremap <buffer> <Leader>mtal :<C-u>call <SID>md_table_add_column(' . string(s:MD_ALIGNMENT_RIGHT) . ')<CR>'
@@ -477,15 +477,15 @@ function! s:md_table_move_column(direction) abort
 
   let l:line = getline('.')
 
-  if strpart(l:line, col('.') - 1, 1) ==# '|'
+  if strpart(l:line, s:to_byte_idx(col('.')), 1) ==# '|'
     return
   endif
 
   let l:lnum = line('.')
-  let l:prefix = strpart(l:line, 0, col('.') - 1)
+  let l:prefix = strpart(l:line, 0, s:prev(col('.')))
   let l:column_idx = max([
         \ 0,
-        \ count(split(l:prefix, '\zs'), '|') - 1,
+        \ s:to_idx(count(split(l:prefix, '\zs'), '|')),
         \ ])
 
   let [l:start_lnum, l:end_lnum] = s:get_table_range(l:lnum)
@@ -499,10 +499,10 @@ function! s:md_table_move_column(direction) abort
   endif
 
   " Save the cursor offset from the cell content start.
-  let l:cell_start_col = match(l:line, '|', 0) + 1
+  let l:cell_start_col = s:to_col(match(l:line, '|', 0))
 
   for l:i in range(l:column_idx)
-    let l:cell_start_col = match(l:line, '|', l:cell_start_col) + 1
+    let l:cell_start_col = s:to_col(match(l:line, '|', l:cell_start_col))
   endfor
 
   let l:cell_content_start_col = l:cell_start_col
@@ -534,10 +534,10 @@ function! s:md_table_move_column(direction) abort
 
   " Restore the cursor position within the moved cell.
   let l:target_line = getline(l:lnum)
-  let l:cell_start_col = match(l:target_line, '|', 0) + 1
+  let l:cell_start_col = s:to_col(match(l:target_line, '|', 0))
 
   for l:i in range(l:target_column_idx)
-    let l:cell_start_col = match(l:target_line, '|', l:cell_start_col) + 1
+    let l:cell_start_col = s:to_col(match(l:target_line, '|', l:cell_start_col))
   endfor
 
   call cursor(l:lnum, l:cell_start_col + s:MD_MARKER_SPACE_LEN + l:cursor_offset)
@@ -591,13 +591,13 @@ function! s:get_adjacent_table_cell_position(lnum, col, direction) abort
     let l:boundary_col = 0
 
     while 1
-      let l:next_boundary_byte = match(l:text, '|', l:boundary_col)
+      let l:next_boundary_byte_idx = match(l:text, '|', l:boundary_col)
 
-      if l:next_boundary_byte < 0
+      if l:next_boundary_byte_idx < 0
         break
       endif
 
-      let l:boundary_col = l:next_boundary_byte + 1
+      let l:boundary_col = s:to_col(l:next_boundary_byte_idx)
       call add(l:boundary_cols, l:boundary_col)
     endwhile
 
@@ -659,10 +659,10 @@ function! s:get_adjacent_table_cell_position(lnum, col, direction) abort
     let l:boundary_cols =
           \ l:table_row_infos[l:current_row_idx].boundary_cols
     let l:cell_count = len(l:boundary_cols) - 1
-    let l:current_cell_idx = l:cell_count - 1
+    let l:current_cell_idx = s:to_idx(l:cell_count)
 
     for l:i in range(l:cell_count)
-      if a:col <= l:boundary_cols[l:i + 1]
+      if a:col <= l:boundary_cols[s:next(l:i)]
         let l:current_cell_idx = l:i
         break
       endif
@@ -693,21 +693,21 @@ function! s:get_adjacent_table_cell_position(lnum, col, direction) abort
   " Move the cursor to the beginning of the target cell.
   let l:target_row_info = l:table_row_infos[l:target_row_idx]
   let l:boundary_cols = l:target_row_info.boundary_cols
-  let l:start_col = l:boundary_cols[l:target_cell_idx] + 1
-  let l:end_col = l:boundary_cols[l:target_cell_idx + 1]
+  let l:cell_start_col = s:next(l:boundary_cols[l:target_cell_idx])
+  let l:cell_end_col = l:boundary_cols[s:next(l:target_cell_idx)]
   let l:text = strpart(
         \ getline(l:target_row_info.lnum),
-        \ l:start_col - 1,
-        \ l:end_col - l:start_col,
+        \ s:to_byte_idx(l:cell_start_col),
+        \ l:cell_end_col - l:cell_start_col,
         \ )
   let l:leading_whitespace = matchend(l:text, '^\s*')
-  let l:target_col = l:start_col + l:leading_whitespace
+  let l:cursor_col = l:cell_start_col + l:leading_whitespace
 
-  if l:end_col <= l:target_col
-    let l:target_col = l:start_col
+  if l:cell_end_col <= l:cursor_col
+    let l:cursor_col = l:cell_start_col
   endif
 
-  return [l:target_row_info.lnum, l:target_col]
+  return [l:target_row_info.lnum, l:cursor_col]
 endfunction
 
 " s:get_last_cell_idx() {{{4
@@ -723,10 +723,10 @@ function! s:md_table_delete_column() abort
   endif
 
   let l:lnum = line('.')
-  let l:prefix = strpart(getline('.'), 0, col('.') - 1)
+  let l:prefix = strpart(getline('.'), 0, s:prev(col('.')))
   let l:column_idx = max([
         \ 0,
-        \ count(split(l:prefix, '\zs'), '|') - 1,
+        \ s:to_idx(count(split(l:prefix, '\zs'), '|')),
         \ ])
 
   " Fill missing cells before removing a column.
@@ -796,11 +796,11 @@ function! s:md_table_delete_column() abort
   let l:target_line = getline(l:lnum)
   let l:boundary_col = 0
 
-  for l:i in range(l:target_column_idx + 1)
-    let l:boundary_col = match(l:target_line, '|', l:boundary_col) + 1
+  for l:i in range(s:to_count(l:target_column_idx))
+    let l:boundary_col = s:to_col(match(l:target_line, '|', l:boundary_col))
   endfor
 
-  call cursor(l:lnum, l:boundary_col + 2)
+  call cursor(l:lnum, s:next(l:boundary_col + s:MD_MARKER_SPACE_LEN))
 endfunction
 
 nnoremap <buffer> <Leader>mtd :<C-u>call <SID>md_table_delete_column()<CR>
@@ -955,7 +955,7 @@ function! s:insert_list_items(start_lnum, end_lnum, marker, visual_mode, ignore_
     else
       let l:indent = matchstr(l:line, '^\s*')
 
-      if l:lnum > 1 && indent(l:lnum) <= indent(l:lnum - 1)
+      if 1 < l:lnum && indent(l:lnum) <= indent(s:prev(l:lnum))
         let l:indent = s:get_previous_list_item_indent(l:lnum)
       endif
     endif
@@ -986,7 +986,7 @@ endfunction
 function! s:get_previous_list_item_indent(lnum) abort
   let l:target_indent = indent(a:lnum)
 
-  for l:lnum in reverse(range(1, a:lnum - 1))
+  for l:lnum in reverse(range(1, s:prev(a:lnum)))
     let l:line = getline(l:lnum)
 
     if l:line =~# '^\s*$'
@@ -1166,7 +1166,7 @@ function! s:renumber_ordered_list_items(start_from_one, start_lnum, end_lnum) ab
         let l:ordered_list_counters[l:indent_key] =
               \ l:lnum == a:start_lnum && a:start_from_one
               \ ? 1
-              \ : (l:indent > 0 ? 1 : str2nr(l:number))
+              \ : (0 < l:indent ? 1 : str2nr(l:number))
       endif
 
       call setline(
@@ -1273,8 +1273,8 @@ function! s:format_line_wrapping_in_insert_mode() abort
   let l:line = getline(v:lnum)
 
   " Split the line at the cursor position.
-  let l:prefix = strpart(l:line, 0, col('.') - 1)
-  let l:suffix = strpart(l:line, col('.') - 1)
+  let l:prefix = strpart(l:line, 0, s:prev(col('.')))
+  let l:suffix = strpart(l:line, s:to_byte_idx(col('.')))
 
   let l:match = matchlist(
         \ l:prefix,
@@ -1306,20 +1306,20 @@ function! s:format_line_wrapping_in_insert_mode() abort
 
   " Determine the wrapping position.
   if l:prefix_width > &l:textwidth
-    let l:break_byte = strlen(l:text)
+    let l:break_byte_idx = strlen(l:text)
   elseif strdisplaywidth(v:char) == 2
-    let l:break_byte = strlen(l:text)
+    let l:break_byte_idx = strlen(l:text)
   elseif !empty(l:text)
         \ && strdisplaywidth(strcharpart(
         \ l:text, strchars(l:text) - 1, 1)) == 2
-    let l:break_byte = strlen(l:text)
+    let l:break_byte_idx = strlen(l:text)
   else
     " Find the last word boundary and double-width character.
     let l:word_boundary = -1
     let l:double_width_boundary = -1
     let l:width = 0
 
-    for l:i in range(0, strchars(l:text) - 1)
+    for l:i in range(strchars(l:text))
       let l:char = strcharpart(l:text, l:i, 1)
       let l:char_width = strdisplaywidth(l:char, l:width)
 
@@ -1334,25 +1334,25 @@ function! s:format_line_wrapping_in_insert_mode() abort
 
       if l:char_width == 2
         let l:double_width_boundary =
-              \ strlen(strcharpart(l:text, 0, l:i + 1))
+              \ strlen(strcharpart(l:text, 0, s:next(l:i)))
       endif
 
       let l:width += l:char_width
     endfor
 
-    let l:break_byte = max([
+    let l:break_byte_idx = max([
           \ l:word_boundary,
           \ l:double_width_boundary
           \ ])
 
-    if l:break_byte < 0
+    if l:break_byte_idx < 0
       return 0
     endif
   endif
 
   " Build the continuation line.
-  let l:first_line = strpart(l:text, 0, l:break_byte)
-  let l:second_line = strpart(l:text, l:break_byte) . l:suffix
+  let l:first_line = strpart(l:text, 0, l:break_byte_idx)
+  let l:second_line = strpart(l:text, l:break_byte_idx) . l:suffix
 
   " Remove trailing whitespace from the first line.
   let l:first_line = substitute(l:first_line, '[ \t]\+$', '', '')
@@ -1365,11 +1365,10 @@ function! s:format_line_wrapping_in_insert_mode() abort
   call append(v:lnum, l:continuation_indent . l:second_line)
 
   " Restore the cursor position on the continuation line.
-  let l:cursor_offset_col = strdisplaywidth(strpart(l:text, l:break_byte + 1))
-  let l:cursor_col =
-        \ strdisplaywidth(l:continuation_indent) + l:cursor_offset_col + 1
+  let l:cursor_offset_col = strdisplaywidth(strpart(l:text, s:next(l:break_byte_idx)))
+  let l:cursor_col = s:next(strdisplaywidth(l:continuation_indent) + l:cursor_offset_col)
 
-  call cursor(v:lnum + 1, l:cursor_col)
+  call cursor(s:next(v:lnum), l:cursor_col)
 
   return 0
 endfunction
@@ -1409,7 +1408,7 @@ function! s:format_line_wrapping_in_normal_or_visual_mode()
 
     call add(l:format_blocks, {
           \ 'start_lnum': l:start_lnum + l:block_start_idx,
-          \ 'end_lnum': l:start_lnum + l:line_idx - 1,
+          \ 'end_lnum': l:start_lnum + s:prev(l:line_idx),
           \ 'is_list_item': l:is_list_item
           \ })
   endwhile
@@ -1639,8 +1638,8 @@ function! s:md_sort_task_list_items(recursive) abort
   " Find the selected task list item.
   let l:selected_idx = -1
 
-  for l:i in range(0, len(l:items) - 1)
-    if l:items[l:i].start_lnum == l:lnum
+  for l:i in range(len(l:items))
+    if l:items[l:i].start_lnum <= l:lnum && l:lnum <= l:items[l:i].end_lnum
       let l:selected_idx = l:i
       break
     endif
@@ -1655,12 +1654,12 @@ function! s:md_sort_task_list_items(recursive) abort
   let l:last_idx = l:selected_idx
 
   while l:first_idx > 0
-        \ && l:items[l:first_idx - 1].is_task
+        \ && l:items[s:prev(l:first_idx)].is_task
     let l:first_idx -= 1
   endwhile
 
   while l:last_idx < len(l:items) - 1
-        \ && l:items[l:last_idx + 1].is_task
+        \ && l:items[s:next(l:last_idx)].is_task
     let l:last_idx += 1
   endwhile
 
@@ -1701,7 +1700,7 @@ function! s:get_list_item_tree_end_lnum(start_lnum) abort
   let l:end_lnum = line('$')
   let l:next_is_list_item = 0
 
-  for l:lnum in range(a:start_lnum + 1, line('$'))
+  for l:lnum in range(s:next(a:start_lnum), line('$'))
     let l:line = getline(l:lnum)
 
     if s:is_blank_line(l:line)
@@ -1709,7 +1708,7 @@ function! s:get_list_item_tree_end_lnum(start_lnum) abort
     endif
 
     if indent(l:lnum) <= l:base_indent
-      let l:end_lnum = l:lnum - 1
+      let l:end_lnum = s:prev(l:lnum)
       let l:next_is_list_item =
             \ !empty(s:get_list_item_info(l:line))
       break
@@ -1741,15 +1740,15 @@ function! s:get_sibling_task_list_trees_range(lnum) abort
   " Find the beginning of the list block.
   for l:lnum in reverse(range(1, a:lnum - 1))
     if s:is_task_list_tree_boundary(l:lnum, l:target_indent)
-      let l:start_lnum = l:lnum + 1
+      let l:start_lnum = s:next(l:lnum)
       break
     endif
   endfor
 
   " Find the end of the list block.
-  for l:lnum in range(a:lnum + 1, line('$'))
+  for l:lnum in range(s:next(a:lnum), line('$'))
     if s:is_task_list_tree_boundary(l:lnum, l:target_indent)
-      let l:end_lnum = l:lnum - 1
+      let l:end_lnum = s:prev(l:lnum)
       break
     endif
   endfor
@@ -1768,9 +1767,9 @@ function! s:is_task_list_tree_boundary(lnum, target_indent) abort
   let l:indent = indent(a:lnum)
   let l:list_item_info = s:get_list_item_info(l:line)
 
-  if l:indent <= a:target_indent && (empty(l:list_item_info) || !l:list_item_info.is_task)
+  if l:indent <= a:target_indent && empty(l:list_item_info)
     return 1
-  elseif l:indent < a:target_indent && !empty(l:list_item_info) && l:list_item_info.is_task
+  elseif l:indent < a:target_indent && !empty(l:list_item_info)
     return 1
   endif
 
@@ -1817,7 +1816,7 @@ function! s:get_list_items(start_lnum, end_lnum) abort
           \ 'lines': getline(l:lnum, l:end_lnum)
           \ })
 
-    let l:lnum = l:end_lnum + 1
+    let l:lnum = s:next(l:end_lnum)
   endwhile
 
   return l:items
@@ -1859,7 +1858,7 @@ function! s:sort_task_list_groups(
     let l:parent_indent = indent(l:item.start_lnum)
     let l:child_indent = -1
 
-    for l:lnum in range(l:item.start_lnum + 1, l:item.end_lnum)
+    for l:lnum in range(s:next(l:item.start_lnum), l:item.end_lnum)
 
       let l:list_item_info = s:get_list_item_info(getline(l:lnum))
 
@@ -1877,7 +1876,7 @@ function! s:sort_task_list_groups(
 
     if 0 <= l:child_indent
       call s:sort_task_list_groups(
-            \ l:item.start_lnum + 1,
+            \ s:next(l:item.start_lnum),
             \ l:item.end_lnum,
             \ 1)
     endif
@@ -1993,32 +1992,32 @@ function! s:wrap_text_char(start_pos, end_pos, wrapper) abort
   let l:end_line = getline(l:end_lnum)
 
   " Get the byte length of the last character.
-  let l:end_char = matchstr(strpart(l:end_line, l:end_col - 1), '^.')
-  let l:end_byte = l:end_col - 1 + strlen(l:end_char)
+  let l:end_char = matchstr(strpart(l:end_line, s:to_byte_idx(l:end_col)), '^.')
+  let l:end_byte_idx = s:to_byte_idx(l:end_col) + strlen(l:end_char)
 
   if l:start_lnum == l:end_lnum
     let l:new_line = s:insert_wrapper(
-          \ l:start_line, l:start_col - 1, l:end_byte, a:wrapper, 'both')
+          \ l:start_line, s:to_byte_idx(l:start_col), l:end_byte_idx, a:wrapper, 'both')
 
     call setline(l:start_lnum, l:new_line)
   else
     let l:new_lines = getline(l:start_lnum, l:end_lnum)
 
     let l:new_lines[0] = s:insert_wrapper(
-          \ l:start_line, l:start_col - 1, strlen(l:start_line), a:wrapper, 'start')
+          \ l:start_line, s:to_byte_idx(l:start_col), strlen(l:start_line), a:wrapper, 'start')
 
     let l:new_lines[-1] = s:insert_wrapper(
-          \ l:end_line, 0, l:end_byte, a:wrapper, 'end')
+          \ l:end_line, 0, l:end_byte_idx, a:wrapper, 'end')
 
     call setline(l:start_lnum, l:new_lines)
   endif
 endfunction
 
 " s:insert_wrapper() {{{4
-function! s:insert_wrapper(line, start_byte, end_byte, wrapper, mode) abort
-  let l:prefix = strpart(a:line, 0, a:start_byte)
-  let l:middle = strpart(a:line, a:start_byte, a:end_byte - a:start_byte)
-  let l:suffix = strpart(a:line, a:end_byte)
+function! s:insert_wrapper(line, start_byte_idx, end_byte_idx, wrapper, mode) abort
+  let l:prefix = strpart(a:line, 0, a:start_byte_idx)
+  let l:middle = strpart(a:line, a:start_byte_idx, a:end_byte_idx - a:start_byte)
+  let l:suffix = strpart(a:line, a:end_byte_idx)
 
   if a:mode ==# 'start'
     return l:prefix . a:wrapper.start . l:middle . l:suffix
@@ -2068,11 +2067,11 @@ function! s:wrap_text_block(start_pos, end_pos, wrapper) abort
       continue
     endif
 
-    let l:last_char = matchstr(strpart(l:line, l:end_col - 1), '^.')
-    let l:end_byte = l:end_col - 1 + strlen(l:last_char)
+    let l:last_char = matchstr(strpart(l:line, s:to_byte_idx(l:end_col)), '^.')
+    let l:end_byte_idx = s:to_byte_idx(l:end_col) + strlen(l:last_char)
 
     let l:new_lines[l:line_idx] = s:insert_wrapper(
-          \ l:line, l:start_col - 1, l:end_byte, a:wrapper, 'both')
+          \ l:line, s:to_byte_idx(l:start_col), l:end_byte_idx, a:wrapper, 'both')
   endfor
 
   call setline(l:start_lnum, l:new_lines)
@@ -2105,37 +2104,37 @@ nnoremap <buffer> <Leader>mcu :<C-u>call <SID>md_unwrap_code_span()<CR>
 function! s:unwrap_wrappers(wrappers) abort
   let l:line = getline('.')
   let l:col = col('.')
-  let l:nearest_start_byte = -1
-  let l:nearest_end_byte = -1
+  let l:nearest_start_byte_idx = -1
+  let l:nearest_end_byte_idx = -1
   let l:nearest_wrapper = ''
 
   for l:wrapper in a:wrappers
     let l:wrapper_len = strlen(l:wrapper)
-    let l:start_byte = strridx(strpart(l:line, 0, l:col - 1), l:wrapper)
-    let l:end_byte = stridx(l:line, l:wrapper, l:col - 1)
+    let l:start_byte_idx = strridx(strpart(l:line, 0, s:prev(l:col)), l:wrapper)
+    let l:end_byte_idx = stridx(l:line, l:wrapper, s:to_byte_idx(l:col))
 
-    if l:start_byte < 0 || l:end_byte < 0
+    if l:start_byte_idx < 0 || l:end_byte_idx < 0
       continue
     endif
 
     " Select the closest wrapper pair.
-    if l:nearest_start_byte < 0 || l:start_byte > l:nearest_start_byte
-      let l:nearest_start_byte = l:start_byte
-      let l:nearest_end_byte = l:end_byte
+    if l:nearest_start_byte_idx < 0 ||  l:nearest_start_byte_idx < l:start_byte_idx
+      let l:nearest_start_byte_idx = l:start_byte_idx
+      let l:nearest_end_byte_idx = l:end_byte_idx
       let l:nearest_wrapper = l:wrapper
     endif
   endfor
 
-  if l:nearest_start_byte < 0
+  if l:nearest_start_byte_idx < 0
     return
   endif
 
   let l:wrapper_len = strlen(l:nearest_wrapper)
 
-  let l:new_line = strpart(l:line, 0, l:nearest_start_byte)
-        \ . strpart(l:line, l:nearest_start_byte + l:wrapper_len,
-        \   l:nearest_end_byte - l:nearest_start_byte - l:wrapper_len)
-        \ . strpart(l:line, l:nearest_end_byte + l:wrapper_len)
+  let l:new_line = strpart(l:line, 0, l:nearest_start_byte_idx)
+        \ . strpart(l:line, l:nearest_start_byte_idx + l:wrapper_len,
+        \   l:nearest_end_byte_idx - l:nearest_start_byte_idx - l:wrapper_len)
+        \ . strpart(l:line, l:nearest_end_byte_idx + l:wrapper_len)
 
   call setline('.', l:new_line)
 endfunction
@@ -2305,7 +2304,7 @@ function! s:insert_link(url, title, after_cursor) abort
   call setline('.', s:insert_text_at(l:line, l:link, l:col))
 
   " Move cursor to the end of the link text
-  call cursor(line('.'), l:col + strlen(a:title) + 1)
+  call cursor(line('.'), s:next(l:col + strlen(a:title)))
 endfunction
 
 " s:create_link() {{{4
@@ -2315,8 +2314,8 @@ endfunction
 
 " s:insert_text_at() {{{4
 function! s:insert_text_at(line, text, col) abort
-  return strpart(a:line, 0, a:col - 1)
-        \ . a:text . strpart(a:line, a:col - 1)
+  return strpart(a:line, 0, s:prev(a:col))
+        \ . a:text . strpart(a:line, s:to_byte_idx(a:col))
 endfunction
 
 " feat: link insertion (clipboard, without title, after cursor) (normal mode) {{{3
@@ -2370,7 +2369,7 @@ function! s:split_line_at_url_under_cursor() abort
     return {}
   endif
 
-  let l:start_col = l:matches[1] + 1
+  let l:start_col = s:to_col(l:matches[1])
   let l:end_col = l:matches[2]
   let l:url = l:matches[0]
 
@@ -2422,19 +2421,19 @@ xnoremap <buffer> <Leader>maR :<C-u>call <SID>md_replace_selected_url_with_link(
 
 " s:get_selected_url() {{{4
 function! s:get_selected_url() abort
-  let l:start = getpos("'<")
-  let l:end = getpos("'>")
+  let l:start_pos = getpos("'<")
+  let l:end_pos = getpos("'>")
 
   " Only support single-line selections
-  if l:start[1] != l:end[1]
+  if l:start_pos[1] != l:end_pos[1]
     return {}
   endif
 
-  let l:line = getline(l:start[1])
-  let l:start_col = l:start[2]
-  let l:end_col = l:end[2]
+  let l:line = getline(l:start_pos[1])
+  let l:start_col = l:start_pos[2]
+  let l:end_col = l:end_pos[2]
 
-  let l:url = strpart(l:line, l:start_col - 1, l:end_col - l:start_col + 1)
+  let l:url = strpart(l:line, s:to_byte_idx(l:start_col), l:end_col - l:start_col + 1)
 
   " Check whether the selected text is a URL
   if !s:is_valid_url(l:url)
@@ -2442,7 +2441,7 @@ function! s:get_selected_url() abort
   endif
 
   return {
-        \ 'prefix': strpart(l:line, 0, l:start_col - 1),
+        \ 'prefix': strpart(l:line, 0, s:prev(l:start_col)),
         \ 'url': l:url,
         \ 'suffix': strpart(l:line, l:end_col),
         \ }
@@ -2501,6 +2500,46 @@ function! s:md_wrap_link_text_with_url_in_visual_mode() abort
 endfunction
 
 xnoremap <buffer> <Leader>maW :<C-u>call <SID>md_wrap_link_text_with_url_in_visual_mode()<CR>
+
+" Utility functions {{{1
+" Number operations {{{2
+" Previous and next {{{3
+" s:prev() {{{4
+function! s:prev(number) abort
+  return a:number - 1
+endfunction
+
+" s:next() {{{4
+function! s:next(number) abort
+  return a:number + 1
+endfunction
+
+" Position {{{2
+" Index and number conversion {{{3
+" s:to_col() {{{4
+function! s:to_col(idx) abort
+  return a:idx + 1
+endfunction
+
+" s:to_lnum() {{{4
+function! s:to_lnum(idx) abort
+  return a:idx + 1
+endfunction
+
+" s:to_count() {{{4
+function! s:to_count(idx) abort
+  return a:idx + 1
+endfunction
+
+" s:to_idx() {{{4
+function! s:to_idx(number) abort
+  return a:number - 1
+endfunction
+
+" s:to_byte_idx() {{{4
+function! s:to_byte_idx(number) abort
+  return a:number - 1
+endfunction
 
 " Modeline {{{1
 " vim:set ts=8 sts=2 sw=2 tw=0:
