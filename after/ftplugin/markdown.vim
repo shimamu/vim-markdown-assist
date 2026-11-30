@@ -63,7 +63,7 @@ function! s:md_unwrap_heading(count) abort
   let l:current_mark_len = strlen(matchstr(l:line, '^#\+\s*'))
   let l:line = substitute(l:line, '^#\+\s*', '', '')
   let l:space_len = 0
-  if l:next_level > 0
+  if 0 < l:next_level
     let l:line = repeat('#', l:next_level) . ' ' . l:line
     let l:space_len = s:MD_MARKER_SPACE_LEN
   endif
@@ -946,7 +946,7 @@ function! s:insert_list_items(start_lnum, end_lnum, marker, visual_mode, ignore_
         endif
 
         " Skip lines with deeper indentation.
-        if l:indent > l:base_indent
+        if l:base_indent < l:indent
           continue
         endif
 
@@ -1049,7 +1049,7 @@ function! s:md_update_indent_group_marker(indent_group_markers, indent, marker) 
 
   " Reset markers for deeper indentation levels.
   for l:existing_indent_key in keys(a:indent_group_markers)
-    if str2nr(l:existing_indent_key) > a:indent
+    if a:indent < str2nr(l:existing_indent_key)
       call remove(a:indent_group_markers, l:existing_indent_key)
     endif
   endfor
@@ -1154,7 +1154,7 @@ function! s:renumber_ordered_list_items(start_from_one, start_lnum, end_lnum) ab
 
       " Reset counters for deeper indentation levels.
       for l:existing_indent_key in keys(l:ordered_list_counters)
-        if str2nr(l:existing_indent_key) > l:indent
+        if l:indent < str2nr(l:existing_indent_key)
           call remove(l:ordered_list_counters, l:existing_indent_key)
         endif
       endfor
@@ -1305,7 +1305,7 @@ function! s:format_line_wrapping_in_insert_mode() abort
   endif
 
   " Determine the wrapping position.
-  if l:prefix_width > &l:textwidth
+  if &l:textwidth < l:prefix_width
     let l:break_byte_idx = strlen(l:text)
   elseif strdisplaywidth(v:char) == 2
     let l:break_byte_idx = strlen(l:text)
@@ -1323,7 +1323,7 @@ function! s:format_line_wrapping_in_insert_mode() abort
       let l:char = strcharpart(l:text, l:i, 1)
       let l:char_width = strdisplaywidth(l:char, l:width)
 
-      if l:width + l:char_width > l:textwidth
+      if l:textwidth < l:width + l:char_width
         break
       endif
 
@@ -1431,7 +1431,7 @@ function! s:format_line_wrapping_in_normal_or_visual_mode()
   endfor
 
   " Restore cursor position to the last formatted line.
-  if l:last_block_end_lnum > 0
+  if 0 < l:last_block_end_lnum
     let l:formatted_end_lnum =
           \ l:last_block_end_lnum + (line('$') - l:buffer_line_count)
 
@@ -1479,7 +1479,7 @@ function! s:format_list_item_wrapping(start_lnum, end_lnum) abort
   let l:formatexpr = &l:formatexpr
   let l:textwidth = &l:textwidth
 
-  if l:textwidth > 0
+  if 0 < l:textwidth
     let &l:textwidth = max([
           \ 1,
           \ l:textwidth
@@ -1496,7 +1496,7 @@ function! s:format_list_item_wrapping(start_lnum, end_lnum) abort
     " Run the default formatting on the current item.
     call cursor(a:start_lnum, 1)
 
-    if a:end_lnum > a:start_lnum
+    if a:start_lnum < a:end_lnum
       execute 'normal! V' . (a:end_lnum - a:start_lnum) . 'jgq'
     else
       normal! Vgq
@@ -1530,7 +1530,7 @@ function! s:format_text_wrapping(start_lnum, end_lnum) abort
   try
     call cursor(a:start_lnum, 1)
 
-    if a:end_lnum > a:start_lnum
+    if a:start_lnum < a:end_lnum
       execute 'normal! V' . (a:end_lnum - a:start_lnum) . 'jgq'
     else
       normal! Vgq
@@ -1653,7 +1653,7 @@ function! s:md_sort_task_list_items(recursive) abort
   let l:first_idx = l:selected_idx
   let l:last_idx = l:selected_idx
 
-  while l:first_idx > 0
+  while 0 < l:first_idx
         \ && l:items[s:prev(l:first_idx)].is_task
     let l:first_idx -= 1
   endwhile
@@ -1716,7 +1716,7 @@ function! s:get_list_item_tree_end_lnum(start_lnum) abort
   endfor
 
   if !l:next_is_list_item
-    while l:end_lnum > a:start_lnum
+    while a:start_lnum < l:end_lnum
           \ && s:is_blank_line(getline(l:end_lnum))
       let l:end_lnum -= 1
     endwhile
@@ -2050,7 +2050,7 @@ function! s:wrap_text_block(start_pos, end_pos, wrapper) abort
   let l:start_vcol = virtcol("'<")
   let l:end_vcol = virtcol("'>")
 
-  if l:start_vcol > l:end_vcol
+  if l:end_vcol < l:start_vcol
     let [l:start_vcol, l:end_vcol] = [l:end_vcol, l:start_vcol]
   endif
 
@@ -2374,7 +2374,7 @@ function! s:split_line_at_url_under_cursor() abort
   let l:url = l:matches[0]
 
   " Check whether the cursor is inside the URL
-  if col('.') < l:start_col || col('.') > l:end_col
+  if col('.') < l:start_col || l:end_col < col('.')
     return {}
   endif
 
