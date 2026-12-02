@@ -98,15 +98,15 @@ nnoremap <buffer> <Leader>mhd :<C-u>call <SID>md_heading_delete()<CR>
 const s:MD_FENCED_CODE_BLOCK = '```'
 
 " s:md_fenced_code_block_wrap() {{{4
-function! s:md_fenced_code_block_wrap(start_lnum, end_lnum) abort
-  call append(a:end_lnum, s:MD_FENCED_CODE_BLOCK)
-  call append(s:prev(a:start_lnum), s:MD_FENCED_CODE_BLOCK)
+function! s:md_fenced_code_block_wrap() range abort
+  call append(a:lastline, s:MD_FENCED_CODE_BLOCK)
+  call append(s:prev(a:firstline), s:MD_FENCED_CODE_BLOCK)
 
   call cursor(s:next(line('.')), col('.'))
 endfunction
 
-nnoremap <buffer> <Leader>mfw :<C-u>call <SID>md_fenced_code_block_wrap(line('.'), line('.'))<CR>
-xnoremap <buffer> <Leader>mfw :<C-u>call <SID>md_fenced_code_block_wrap(line("'<"), line("'>"))<CR>
+nnoremap <buffer> <Leader>mfw :<C-u>call <SID>md_fenced_code_block_wrap()<CR>
+xnoremap <buffer> <Leader>mfw :<C-u>'<,'>call <SID>md_fenced_code_block_wrap()<CR>
 
 " 4.7 Link reference definitions {{{2
 " feat: link reference definition insertion (normal/visual mode) {{{3
@@ -199,19 +199,14 @@ const s:MD_ALIGNMENT_RIGHT = '-:'
 const s:MD_ALIGNMENT_NONE = '-'
 
 " s:md_table_wrap() {{{4
-function! s:md_table_wrap(...) range
+function! s:md_table_wrap() range abort
   if s:is_table_line(line('.'))
     call s:format_table()
     return
   endif
 
-  if a:0 == 2
-    let l:start_lnum = min([a:1, a:2])
-    let l:end_lnum = max([a:1, a:2])
-  else
-    let l:start_lnum = line('.')
-    let l:end_lnum = line('.')
-  endif
+  let l:start_lnum = min([a:firstline, a:lastline])
+  let l:end_lnum = max([a:firstline, a:lastline])
 
   call s:convert_csv_to_table(l:start_lnum, l:end_lnum)
   call cursor(l:start_lnum, 1)
@@ -219,7 +214,7 @@ function! s:md_table_wrap(...) range
 endfunction
 
 nnoremap <buffer> <Leader>mtw :<C-u>call <SID>md_table_wrap()<CR>
-xnoremap <buffer> <Leader>mtw :<C-u>call <SID>md_table_wrap(line("'<"), line("'>"))<CR>
+xnoremap <buffer> <Leader>mtw :<C-u>'<,'>call <SID>md_table_wrap()<CR>
 
 " s:is_table_line() {{{4
 function! s:is_table_line(lnum)
