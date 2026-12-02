@@ -2106,12 +2106,11 @@ function! s:unwrap_wrappers(wrappers) abort
   let l:col = col('.')
   let l:nearest_start_byte_idx = -1
   let l:nearest_end_byte_idx = -1
-  let l:nearest_wrapper = ''
+  let l:nearest_wrapper = {}
 
   for l:wrapper in a:wrappers
-    let l:wrapper_len = strlen(l:wrapper)
-    let l:start_byte_idx = strridx(strpart(l:line, 0, s:prev(l:col)), l:wrapper)
-    let l:end_byte_idx = stridx(l:line, l:wrapper, s:to_byte_idx(l:col))
+    let l:start_byte_idx = strridx(strpart(l:line, 0, s:prev(l:col)), l:wrapper.start)
+    let l:end_byte_idx = stridx(l:line, l:wrapper.end, s:to_byte_idx(l:col))
 
     if l:start_byte_idx < 0 || l:end_byte_idx < 0
       continue
@@ -2129,12 +2128,12 @@ function! s:unwrap_wrappers(wrappers) abort
     return
   endif
 
-  let l:wrapper_len = strlen(l:nearest_wrapper)
-
   let l:new_line = strpart(l:line, 0, l:nearest_start_byte_idx)
-        \ . strpart(l:line, l:nearest_start_byte_idx + l:wrapper_len,
-        \   l:nearest_end_byte_idx - l:nearest_start_byte_idx - l:wrapper_len)
-        \ . strpart(l:line, l:nearest_end_byte_idx + l:wrapper_len)
+        \ . strpart(
+        \     l:line,
+        \     l:nearest_start_byte_idx + strlen(l:nearest_wrapper.start),
+        \     l:nearest_end_byte_idx - strlen(l:nearest_wrapper.start) - l:nearest_start_byte_idx)
+        \ . strpart(l:line, l:nearest_end_byte_idx + strlen(l:nearest_wrapper.end))
 
   call setline('.', l:new_line)
 endfunction
