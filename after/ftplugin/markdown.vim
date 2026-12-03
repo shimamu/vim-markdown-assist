@@ -409,8 +409,22 @@ endfunction
 nnoremap <buffer> <Leader>mtf :<C-u>call <SID>md_table_format()<CR>
 
 " feat: table column insertion (normal mode) {{{3
-" s:md_table_add_column() {{{4
-function! s:md_table_add_column(side)
+" s:md_table_add_column_left() {{{4
+function! s:md_table_add_column_left()
+  call s:add_table_column(s:MD_ALIGNMENT_LEFT)
+endfunction
+
+nnoremap <buffer> <Leader>mtah :<C-u>call <SID>md_table_add_column_left()<CR>
+
+" s:md_table_add_column_right() {{{4
+function! s:md_table_add_column_right()
+  call s:add_table_column(s:MD_ALIGNMENT_RIGHT)
+endfunction
+
+nnoremap <buffer> <Leader>mtal :<C-u>call <SID>md_table_add_column_right()<CR>
+
+" s:add_table_column() {{{4
+function! s:add_table_column(side)
   if !s:is_table_line(line('.'))
     return
   endif
@@ -459,9 +473,6 @@ function! s:md_table_add_column(side)
 
   call cursor(l:start_lnum, s:next(l:separator_col + s:MD_MARKER_SPACE_LEN))
 endfunction
-
-execute 'nnoremap <buffer> <Leader>mtal :<C-u>call <SID>md_table_add_column(' . string(s:MD_ALIGNMENT_RIGHT) . ')<CR>'
-execute 'nnoremap <buffer> <Leader>mtah :<C-u>call <SID>md_table_add_column(' . string(s:MD_ALIGNMENT_LEFT) . ')<CR>'
 
 " feat: table column movement (normal mode) {{{3
 " s:md_table_move_column() {{{4
