@@ -928,8 +928,8 @@ xnoremap <buffer> <Leader>mqd :<C-u>'<,'>call <SID>md_block_quote_delete()<CR>
 setlocal comments+=b:*,b:-,b:+
 
 " feat: bullet list items insertion (normal/visual mode) {{{3
-" s:md_bullet_list_items_insert() {{{4
-function! s:md_bullet_list_items_insert(visual_mode, ignore_indent) range abort
+" s:md_bullet_list_insert_items() {{{4
+function! s:md_bullet_list_insert_items(visual_mode, ignore_indent) range abort
   call s:insert_list_items(
         \ a:firstline,
         \ a:lastline,
@@ -938,9 +938,9 @@ function! s:md_bullet_list_items_insert(visual_mode, ignore_indent) range abort
         \ a:ignore_indent)
 endfunction
 
-nnoremap <buffer> <Leader>mli :<C-u>call <SID>md_bullet_list_items_insert(0, 0)<CR>
-xnoremap <buffer> <Leader>mli :<C-u>'<,'>call <SID>md_bullet_list_items_insert(1, 0)<CR>
-xnoremap <buffer> <Leader>mlI :<C-u>'<,'>call <SID>md_bullet_list_items_insert(1, 1)<CR>
+nnoremap <buffer> <Leader>mli :<C-u>call <SID>md_bullet_list_insert_items(0, 0)<CR>
+xnoremap <buffer> <Leader>mli :<C-u>'<,'>call <SID>md_bullet_list_insert_items(1, 0)<CR>
+xnoremap <buffer> <Leader>mlI :<C-u>'<,'>call <SID>md_bullet_list_insert_items(1, 1)<CR>
 
 " s:insert_list_items() {{{4
 function! s:insert_list_items(start_lnum, end_lnum, marker, visual_mode, ignore_indent) abort
