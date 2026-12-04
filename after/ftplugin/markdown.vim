@@ -411,20 +411,20 @@ nnoremap <buffer> <Leader>mtf :<C-u>call <SID>md_table_format()<CR>
 " feat: table column insertion (normal mode) {{{3
 " s:md_table_add_column_left() {{{4
 function! s:md_table_add_column_left()
-  call s:add_table_column(s:MD_ALIGNMENT_LEFT)
+  call s:add_table_column(s:TO_LEFT)
 endfunction
 
 nnoremap <buffer> <Leader>mtah :<C-u>call <SID>md_table_add_column_left()<CR>
 
 " s:md_table_add_column_right() {{{4
 function! s:md_table_add_column_right()
-  call s:add_table_column(s:MD_ALIGNMENT_RIGHT)
+  call s:add_table_column(s:TO_RIGHT)
 endfunction
 
 nnoremap <buffer> <Leader>mtal :<C-u>call <SID>md_table_add_column_right()<CR>
 
 " s:add_table_column() {{{4
-function! s:add_table_column(side)
+function! s:add_table_column(direction)
   if !s:is_table_line(line('.'))
     return
   endif
@@ -443,7 +443,7 @@ function! s:add_table_column(side)
 
   let l:lines = getline(l:start_lnum, l:end_lnum)
   let l:formatted = []
-  let l:insert_column_idx = a:side ==# s:MD_ALIGNMENT_LEFT
+  let l:insert_column_idx = a:direction ==# s:TO_LEFT
         \ ? l:column_idx
         \ : s:next(l:column_idx)
 
@@ -475,8 +475,22 @@ function! s:add_table_column(side)
 endfunction
 
 " feat: table column movement (normal mode) {{{3
-" s:md_table_move_column() {{{4
-function! s:md_table_move_column(direction) abort
+" s:md_table_move_column_left() {{{4
+function! s:md_table_move_column_left() abort
+  call s:move_table_column(s:TO_LEFT)
+endfunction
+
+nnoremap <buffer> <Leader>mtmh :<C-u>call <SID>md_table_move_column_left()<CR>
+
+" s:md_table_move_column_right() {{{4
+function! s:md_table_move_column_right() abort
+  call s:move_table_column(s:TO_RIGHT)
+endfunction
+
+nnoremap <buffer> <Leader>mtml :<C-u>call <SID>md_table_move_column_right()<CR>
+
+" s:move_table_column() {{{4
+function! s:move_table_column(direction) abort
   if !s:is_table_line(line('.'))
     return
   endif
@@ -549,14 +563,25 @@ function! s:md_table_move_column(direction) abort
   call cursor(l:lnum, l:cell_start_col + s:MD_MARKER_SPACE_LEN + l:cursor_offset)
 endfunction
 
-nnoremap <buffer> <Leader>mtmh :<C-u>call <SID>md_table_move_column(-1)<CR>
-nnoremap <buffer> <Leader>mtml :<C-u>call <SID>md_table_move_column(1)<CR>
-
 " feat: table cell navigation (normal mode) {{{3
-" s:md_table_move_cursor_cell() {{{4
-function! s:md_table_move_cursor_cell(direction) abort
+" s:md_table_move_cell_cursor_left() {{{4
+function! s:md_table_move_cell_cursor_left() abort
+  return s:move_table_cell_cursor(s:TO_LEFT)
+endfunction
+
+nnoremap <buffer> <expr> <S-Tab> <SID>md_table_move_cell_cursor_left()
+
+" s:md_table_move_cell_cursor_right() {{{4
+function! s:md_table_move_cell_cursor_right() abort
+  return s:move_table_cell_cursor(s:TO_RIGHT)
+endfunction
+
+nnoremap <buffer> <expr> <Tab> <SID>md_table_move_cell_cursor_right()
+
+" s:move_cursor_table_cell() {{{4
+function! s:move_table_cell_cursor(direction) abort
   if !s:is_table_line(line('.'))
-    return 0 < a:direction ? "\<Tab>" : "\<S-Tab>"
+    return a:direction ==# s:TO_LEFT ? "\<Tab>" : "\<S-Tab>"
   endif
 
   let l:target_lnum = line('.')
@@ -575,9 +600,6 @@ function! s:md_table_move_cursor_cell(direction) abort
 
   return "\<Cmd>call cursor(" . l:target_lnum . ", " . l:target_col . ")\<CR>"
 endfunction
-
-nnoremap <buffer> <expr> <Tab> <SID>md_table_move_cursor_cell(1)
-nnoremap <buffer> <expr> <S-Tab> <SID>md_table_move_cursor_cell(-1)
 
 " s:get_adjacent_table_cell_position() {{{4
 function! s:get_adjacent_table_cell_position(lnum, col, direction) abort
@@ -635,7 +657,7 @@ function! s:get_adjacent_table_cell_position(lnum, col, direction) abort
 
   " Move from a separator row to the adjacent data row.
   if l:current_row_idx < 0
-    if 0 < a:direction
+    if a:direction ==# s:TO_LEFT
       for l:i in range(len(l:table_row_infos))
         if a:lnum < l:table_row_infos[l:i].lnum
           let l:target_row_idx = l:i
@@ -2502,6 +2524,12 @@ endfunction
 xnoremap <buffer> <Leader>maW :<C-u>call <SID>md_link_wrap_link_text_with_url_in_visual_mode()<CR>
 
 " Utility functions {{{1
+" Definitions {{{2
+" Directions {{{3
+" constants {{{4
+let s:TO_LEFT = -1
+let s:TO_RIGHT = 1
+
 " Number operations {{{2
 " Previous and next {{{3
 " s:prev() {{{4
