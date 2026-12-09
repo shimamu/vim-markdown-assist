@@ -2237,14 +2237,29 @@ nnoremap <buffer> <Leader>mwu :<C-u>call <SID>md_wrapper_unwrap()<CR>
 
 " 6.6 Links {{{2
 " feat: link insertion (clipboard, without title, before cursor) (normal mode) {{{3
-" s:md_link_insert() {{{4
-function! s:md_link_insert(source, with_title, after_cursor) abort
-  if a:source ==# 'clipboard'
+" constants {{{4
+let s:FROM_CLIPBOARD = 'clipboard'
+let s:FROM_REGISTER = 'register'
+let s:WITHOUT_TITLE = 0
+let s:WITH_TITLE = 1
+let s:BEFORE_CURSOR = 0
+let s:AFTER_CURSOR = 1
+
+" s:md_link_insert_clipboard_without_title_before_cursor() {{{4
+function! s:md_link_insert_clipboard_without_title_before_cursor() abort
+  call s:insert_link_from_source(s:FROM_CLIPBOARD, s:WITHOUT_TITLE, s:BEFORE_CURSOR)
+endfunction
+
+nnoremap <buffer> <Leader>mai :<C-u>call <SID>md_link_insert_clipboard_without_title_before_cursor()<CR>
+
+" s:insert_link() {{{4
+function! s:insert_link_from_source(source, with_title, after_cursor) abort
+  if a:source ==# s:FROM_CLIPBOARD
     let l:url = s:get_clipboard_url()
-  elseif a:source ==# 'register'
+  elseif a:source ==# s:FROM_REGISTER
     let l:url = s:get_register_url(v:register)
   else
-    throw 'md_link_insert: unsupported source: ' . a:source
+    throw 'insert_link_from_source: unsupported source: ' . a:source
   endif
 
   let l:title = a:with_title && !empty(l:url)
@@ -2253,8 +2268,6 @@ function! s:md_link_insert(source, with_title, after_cursor) abort
 
   call s:insert_link(l:url, l:title, a:after_cursor)
 endfunction
-
-nnoremap <buffer> <Leader>mai :<C-u>call <SID>md_link_insert('clipboard', 0, 0)<CR>
 
 " s:get_clipboard_url() {{{4
 function! s:get_clipboard_url()
@@ -2341,36 +2354,71 @@ function! s:insert_text_at(line, text, col) abort
 endfunction
 
 " feat: link insertion (clipboard, without title, after cursor) (normal mode) {{{3
-" mappings {{{4
-nnoremap <buffer> <Leader>maa :<C-u>call <SID>md_link_insert('clipboard', 0, 1)<CR>
+" s:md_link_insert_clipboard_without_title_after_cursor() {{{4
+function! s:md_link_insert_clipboard_without_title_after_cursor() abort
+  call s:insert_link_from_source(s:FROM_CLIPBOARD, s:WITHOUT_TITLE, s:AFTER_CURSOR)
+endfunction
+
+nnoremap <buffer> <Leader>maa :<C-u>call <SID>md_link_insert_clipboard_without_title_after_cursor()<CR>
 
 " feat: link insertion (clipboard, with title, before cursor) (normal mode) {{{3
-" mappings {{{4
-nnoremap <buffer> <Leader>maI :<C-u>call <SID>md_link_insert('clipboard', 1, 0)<CR>
+" s:md_link_insert_clipboard_with_title_before_cursor() {{{4
+function! s:md_link_insert_clipboard_with_title_before_cursor() abort
+  call s:insert_link_from_source(s:FROM_CLIPBOARD, s:WITH_TITLE, s:BEFORE_CURSOR)
+endfunction
+
+nnoremap <buffer> <Leader>maI :<C-u>call <SID>md_link_insert_clipboard_with_title_before_cursor()<CR>
 
 " feat: link insertion (clipboard, with title, after cursor) (normal mode) {{{3
-" mappings {{{4
-nnoremap <buffer> <Leader>maA :<C-u>call <SID>md_link_insert('clipboard', 1, 1)<CR>
+" s:md_link_insert_clipboard_with_title_after_cursor() {{{4
+function! s:md_link_insert_clipboard_with_title_after_cursor() abort
+  call s:insert_link_from_source(s:FROM_CLIPBOARD, s:WITH_TITLE, s:AFTER_CURSOR)
+endfunction
+
+nnoremap <buffer> <Leader>maA :<C-u>call <SID>md_link_insert_clipboard_with_title_after_cursor()<CR>
 
 " feat: link insertion (register, without title, before cursor) (normal mode) {{{3
-" mappings {{{4
-nnoremap <buffer> <Leader>mapp :<C-u>call <SID>md_link_insert('register', 0, 0)<CR>
+" s:md_link_insert_register_without_title_before_cursor() {{{4
+function! s:md_link_insert_register_without_title_before_cursor() abort
+  call s:insert_link_from_source(s:FROM_REGISTER, s:WITHOUT_TITLE, s:BEFORE_CURSOR)
+endfunction
+
+nnoremap <buffer> <Leader>mapp :<C-u>call <SID>md_link_insert_register_without_title_before_cursor()<CR>
 
 " feat: link insertion (register, without title, after cursor) (normal mode) {{{3
-" mappings {{{4
-nnoremap <buffer> <Leader>maPP :<C-u>call <SID>md_link_insert('register', 0, 1)<CR>
+" s:md_link_insert_register_without_title_after_cursor() {{{4
+function! s:md_link_insert_register_without_title_after_cursor() abort
+  call s:insert_link_from_source(s:FROM_REGISTER, s:WITHOUT_TITLE, s:AFTER_CURSOR)
+endfunction
+
+nnoremap <buffer> <Leader>maPP :<C-u>call <SID>md_link_insert_register_without_title_after_cursor()<CR>
 
 " feat: link insertion (register, with title, before cursor) (normal mode) {{{3
-" mappings {{{4
-nnoremap <buffer> <Leader>map :<C-u>call <SID>md_link_insert('register', 1, 0)<CR>
+" s:md_link_insert_register_with_title_before_cursor() {{{4
+function! s:md_link_insert_register_with_title_before_cursor() abort
+  call s:insert_link_from_source(s:FROM_REGISTER, s:WITH_TITLE, s:BEFORE_CURSOR)
+endfunction
+
+nnoremap <buffer> <Leader>map :<C-u>call <SID>md_link_insert_register_with_title_before_cursor()<CR>
 
 " feat: link insertion (register, with title, after cursor) (normal mode) {{{3
-" mappings {{{4
-nnoremap <buffer> <Leader>maP :<C-u>call <SID>md_link_insert('register', 1, 1)<CR>
+" s:md_link_insert_register_with_title_after_cursor() {{{4
+function! s:md_link_insert_register_with_title_after_cursor() abort
+  call s:insert_link_from_source(s:FROM_REGISTER, s:WITH_TITLE, s:AFTER_CURSOR)
+endfunction
 
-" feat: link replacement of URL under cursor (normal mode) {{{3
-" s:md_link_replace_url_under_cursor() {{{4
-function! s:md_link_replace_url_under_cursor(with_title) abort
+nnoremap <buffer> <Leader>maP :<C-u>call <SID>md_link_insert_register_with_title_after_cursor()<CR>
+
+" feat: link replacement of URL under cursor (without title) (normal mode) {{{3
+" s:md_link_replace_url_under_cursor_without_title() {{{4
+function! s:md_link_replace_url_under_cursor_without_title() abort
+  call s:replace_url_with_link_under_cursor(s:WITHOUT_TITLE)
+endfunction
+
+nnoremap <buffer> <Leader>mar :<C-u>call <SID>md_link_replace_url_under_cursor_without_title()<CR>
+
+" s:replace_url_with_link_under_cursor() {{{4
+function! s:replace_url_with_link_under_cursor(with_title) abort
   let l:parts = s:split_line_at_url_under_cursor()
 
   if empty(l:parts)
@@ -2379,8 +2427,6 @@ function! s:md_link_replace_url_under_cursor(with_title) abort
 
   call s:replace_url_with_link(line('.'), l:parts, a:with_title)
 endfunction
-
-nnoremap <buffer> <Leader>mar :<C-u>call <SID>md_link_replace_url_under_cursor(0)<CR>
 
 " s:split_line_at_url_under_cursor() {{{4
 function! s:split_line_at_url_under_cursor() abort
@@ -2420,13 +2466,24 @@ function! s:replace_url_with_link(lnum, parts, with_title) abort
   call cursor(a:lnum, l:col)
 endfunction
 
-" feat: link replacement of URL under cursor with title (normal mode) {{{3
-" mappings {{{4
-nnoremap <buffer> <Leader>maR :<C-u>call <SID>md_link_replace_url_under_cursor(1)<CR>
+" feat: link replacement of URL under cursor (with title) (normal mode) {{{3
+" s:md_link_replace_url_under_cursor_with_title() {{{4
+function! s:md_link_replace_url_under_cursor_with_title() abort
+  call s:replace_url_with_link_under_cursor(s:WITH_TITLE)
+endfunction
 
-" feat: link replacement of selected URL (visual mode) {{{3
-" s:md_link_replace_selected_url() {{{4
-function! s:md_link_replace_selected_url(with_title) abort
+nnoremap <buffer> <Leader>maR :<C-u>call <SID>md_link_replace_url_under_cursor_with_title()<CR>
+
+" feat: link replacement of selected URL (without title) (visual mode) {{{3
+" s:md_link_replace_selected_url_without_title() {{{4
+function! s:md_link_replace_selected_url_without_title() abort
+  call s:replace_selected_url_with_link(s:WITHOUT_TITLE)
+endfunction
+
+xnoremap <buffer> <Leader>mar :<C-u>call <SID>md_link_replace_selected_url_without_title()<CR>
+
+" s:replace_selected_url_with_link() {{{4
+function! s:replace_selected_url_with_link(with_title) abort
   let l:parts = s:get_selected_url()
 
   " test
@@ -2437,9 +2494,6 @@ function! s:md_link_replace_selected_url(with_title) abort
   let l:lnum = getpos("'<")[1]
   call s:replace_url_with_link(l:lnum, l:parts, a:with_title)
 endfunction
-
-xnoremap <buffer> <Leader>mar :<C-u>call <SID>md_link_replace_selected_url(0)<CR>
-xnoremap <buffer> <Leader>maR :<C-u>call <SID>md_link_replace_selected_url(1)<CR>
 
 " s:get_selected_url() {{{4
 function! s:get_selected_url() abort
@@ -2468,6 +2522,14 @@ function! s:get_selected_url() abort
         \ 'suffix': strpart(l:line, l:end_col),
         \ }
 endfunction
+
+" feat: link replacement of selected URL (with title) (visual mode) {{{3
+" s:md_link_replace_selected_url_with_title() {{{4
+function! s:md_link_replace_selected_url_with_title() abort
+  call s:replace_selected_url_with_link(s:WITH_TITLE)
+endfunction
+
+xnoremap <buffer> <Leader>maR :<C-u>call <SID>md_link_replace_selected_url_with_title()<CR>
 
 " feat: link text wrapping (normal mode) {{{3
 " s:md_link_wrap_link_text_in_normal_mode() {{{4
