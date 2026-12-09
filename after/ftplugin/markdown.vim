@@ -409,19 +409,19 @@ endfunction
 nnoremap <buffer> <Leader>mtf :<C-u>call <SID>md_table_format()<CR>
 
 " feat: table column insertion (normal mode) {{{3
-" s:md_table_add_column_left() {{{4
-function! s:md_table_add_column_left()
-  call s:add_table_column(s:TO_LEFT)
+" s:md_table_add_column() {{{4
+function! s:md_table_add_column(side)
+  let l:direction = a:side ==# 'left'
+        \ ? s:TO_LEFT
+        \ : s:TO_RIGHT
+
+  call s:add_table_column(l:direction)
 endfunction
 
-nnoremap <buffer> <Leader>mtah :<C-u>call <SID>md_table_add_column_left()<CR>
+nnoremap <buffer> <Leader>mtah :<C-u>call <SID>md_table_add_column('left')<CR>
 
-" s:md_table_add_column_right() {{{4
-function! s:md_table_add_column_right()
-  call s:add_table_column(s:TO_RIGHT)
-endfunction
-
-nnoremap <buffer> <Leader>mtal :<C-u>call <SID>md_table_add_column_right()<CR>
+" mappings {{{4
+nnoremap <buffer> <Leader>mtal :<C-u>call <SID>md_table_add_column('right')<CR>
 
 " s:add_table_column() {{{4
 function! s:add_table_column(direction)
@@ -475,19 +475,18 @@ function! s:add_table_column(direction)
 endfunction
 
 " feat: table column movement (normal mode) {{{3
-" s:md_table_move_column_left() {{{4
-function! s:md_table_move_column_left() abort
-  call s:move_table_column(s:TO_LEFT)
+" s:md_table_move_column() {{{4
+function! s:md_table_move_column(side) abort
+  let l:direction = a:side ==# 'left'
+        \ ? s:TO_LEFT
+        \ : s:TO_RIGHT
+  call s:move_table_column(l:direction)
 endfunction
 
-nnoremap <buffer> <Leader>mtmh :<C-u>call <SID>md_table_move_column_left()<CR>
+nnoremap <buffer> <Leader>mtmh :<C-u>call <SID>md_table_move_column('left')<CR>
 
-" s:md_table_move_column_right() {{{4
-function! s:md_table_move_column_right() abort
-  call s:move_table_column(s:TO_RIGHT)
-endfunction
-
-nnoremap <buffer> <Leader>mtml :<C-u>call <SID>md_table_move_column_right()<CR>
+" mappings {{{4
+nnoremap <buffer> <Leader>mtml :<C-u>call <SID>md_table_move_column('right')<CR>
 
 " s:move_table_column() {{{4
 function! s:move_table_column(direction) abort
@@ -564,19 +563,18 @@ function! s:move_table_column(direction) abort
 endfunction
 
 " feat: table cell navigation (normal mode) {{{3
-" s:md_table_move_cell_cursor_left() {{{4
-function! s:md_table_move_cell_cursor_left() abort
-  return s:move_table_cell_cursor(s:TO_LEFT)
+" s:md_table_move_cell_cursor() {{{4
+function! s:md_table_move_cell_cursor(side) abort
+  let l:direction = a:side ==# 'left'
+        \ ? s:TO_LEFT
+        \ : s:TO_RIGHT
+  return s:move_table_cell_cursor(l:direction)
 endfunction
 
-nnoremap <buffer> <expr> <S-Tab> <SID>md_table_move_cell_cursor_left()
+nnoremap <buffer> <expr> <S-Tab> <SID>md_table_move_cell_cursor('left')
 
-" s:md_table_move_cell_cursor_right() {{{4
-function! s:md_table_move_cell_cursor_right() abort
-  return s:move_table_cell_cursor(s:TO_RIGHT)
-endfunction
-
-nnoremap <buffer> <expr> <Tab> <SID>md_table_move_cell_cursor_right()
+" mappings {{{4
+nnoremap <buffer> <expr> <Tab> <SID>md_table_move_cell_cursor('right')
 
 " s:move_cursor_table_cell() {{{4
 function! s:move_table_cell_cursor(direction) abort
