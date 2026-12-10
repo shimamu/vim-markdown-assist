@@ -1595,8 +1595,8 @@ xnoremap <buffer> <Leader>mkI :<C-u>'<,'>call <SID>md_task_list_insert_items('vi
 
 " feat: task list items state setting (normal/visual mode) {{{3
 " s:md_task_list_set_items_state() {{{4
-function! s:md_task_list_set_items_state(is_done) range abort
-  let l:mark = a:is_done ? 'x' : ' '
+function! s:md_task_list_set_items_state(task_state) range abort
+  let l:mark = a:task_state ==# 'done' ? 'x' : ' '
 
   for l:lnum in range(a:firstline, a:lastline)
     let l:line = getline(l:lnum)
@@ -1607,10 +1607,10 @@ function! s:md_task_list_set_items_state(is_done) range abort
   endfor
 endfunction
 
-nnoremap <buffer> <Leader>mkk :<C-u>call <SID>md_task_list_set_items_state(1)<CR>
-xnoremap <buffer> <Leader>mkk :<C-u>'<,'>call <SID>md_task_list_set_items_state(1)<CR>
-nnoremap <buffer> <Leader>mk<Space> :<C-u>call <SID>md_task_list_set_items_state(0)<CR>
-xnoremap <buffer> <Leader>mk<Space> :<C-u>'<,'>call <SID>md_task_list_set_items_state(0)<CR>
+nnoremap <buffer> <Leader>mkk :<C-u>call <SID>md_task_list_set_items_state('done')<CR>
+xnoremap <buffer> <Leader>mkk :<C-u>'<,'>call <SID>md_task_list_set_items_state('done')<CR>
+nnoremap <buffer> <Leader>mk<Space> :<C-u>call <SID>md_task_list_set_items_state('not_done')<CR>
+xnoremap <buffer> <Leader>mk<Space> :<C-u>'<,'>call <SID>md_task_list_set_items_state('not_done')<CR>
 
 " s:set_task_list_item_state() {{{4
 function! s:set_task_list_item_state(line, mark) abort
@@ -1643,7 +1643,7 @@ xnoremap <buffer> <Leader>mkt :<C-u>'<,'>call <SID>md_task_list_toggle_items_sta
 
 " feat: task list items sorting (non-recursive) (normal mode) {{{3
 " s:md_task_list_sort_items() {{{4
-function! s:md_task_list_sort_items(recursive) abort
+function! s:md_task_list_sort_items(recursion) abort
   let l:lnum = line('.')
   let l:line = getline(l:lnum)
   let l:list_item_info = s:get_list_item_info(l:line)
@@ -1693,10 +1693,10 @@ function! s:md_task_list_sort_items(recursive) abort
   call s:sort_task_list_groups(
         \ l:group_start,
         \ l:group_end,
-        \ a:recursive)
+        \ a:recursion ==# s:RECURSIVE)
 endfunction
 
-nnoremap <buffer> <Leader>mks :<C-u>call <SID>md_task_list_sort_items(0)<CR>
+nnoremap <buffer> <Leader>mks :<C-u>call <SID>md_task_list_sort_items('non_recursive')<CR>
 
 " s:get_list_item_info() {{{4
 function! s:get_list_item_info(line) abort
@@ -1928,7 +1928,7 @@ function! s:compare_task_list_items(item1, item2) abort
 endfunction
 
 " feat: task list items sorting (recursive) (normal mode) {{{3
-nnoremap <buffer> <Leader>mkS :<C-u>call <SID>md_task_list_sort_items(1)<CR>
+nnoremap <buffer> <Leader>mkS :<C-u>call <SID>md_task_list_sort_items('recursive')<CR>
 
 " feat: task list items unwrapping (normal/visual mode) {{{3
 " s:md_task_list_unwrap_items() {{{4
