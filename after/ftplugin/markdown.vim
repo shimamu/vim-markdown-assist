@@ -1122,15 +1122,23 @@ endfunction
 
 " feat: ordered list items continuation {{{3
 " s:md_list_item_continue() {{{4
-function! s:md_list_item_continue(lnum, offset) abort
-  let l:result = s:continue_ordered_list_item(a:lnum, a:offset)
-  let l:result .= s:continue_task_list_item(a:lnum)
+function! s:md_list_item_continue(relative_to) abort
+  if a:relative_to ==# 'prev'
+    let l:target_lnum = s:prev(line('.'))
+    let l:number_offset = 1
+  else
+    let l:target_lnum = s:next(line('.'))
+    let l:number_offset = -1
+  endif
+
+  let l:result = s:continue_ordered_list_item(l:target_lnum, l:number_offset)
+  let l:result .= s:continue_task_list_item(l:target_lnum)
   return l:result
 endfunction
 
-inoremap <buffer> <expr> <CR> "\<CR>\<C-r>=<SID>md_list_item_continue(line('.') - 1, 1)<CR>"
-nnoremap <buffer> <expr> o "o\<C-r>=<SID>md_list_item_continue(line('.') - 1, 1)<CR>"
-nnoremap <buffer> <expr> O "O\<C-r>=<SID>md_list_item_continue(line('.') + 1, -1)<CR>"
+inoremap <buffer> <expr> <CR> "\<CR>\<C-r>=<SID>md_list_item_continue('prev')<CR>"
+nnoremap <buffer> <expr> o "o\<C-r>=<SID>md_list_item_continue('prev')<CR>"
+nnoremap <buffer> <expr> O "O\<C-r>=<SID>md_list_item_continue('next')<CR>"
 
 " s:continue_ordered_list_item() {{{4
 function! s:continue_ordered_list_item(lnum, offset) abort
