@@ -1034,7 +1034,7 @@ endfunction
 
 " feat: bullet list items formatting (normal/visual mode) {{{3
 " s:md_bullet_list_format_markers() {{{4
-function! s:md_bullet_list_format_markers(force_dash) range abort
+function! s:md_bullet_list_format_markers(format) range abort
   let l:indent_group_markers = {}
 
   for l:lnum in range(a:firstline, a:lastline)
@@ -1049,7 +1049,7 @@ function! s:md_bullet_list_format_markers(force_dash) range abort
       let l:indent_group_markers = s:md_update_indent_group_marker(
             \ l:indent_group_markers,
             \ l:indent,
-            \ a:force_dash ? '-' : l:marker)
+            \ a:format ==# 'dash' ? '-' : l:marker)
 
       let l:new_marker = l:indent_group_markers[l:indent_key]
 
@@ -1066,9 +1066,9 @@ function! s:md_bullet_list_format_markers(force_dash) range abort
   endfor
 endfunction
 
-nnoremap <buffer> <Leader>mlF :<C-u>call <SID>md_bullet_list_format_markers(1)<CR>
-xnoremap <buffer> <Leader>mlf :<C-u>'<,'>call <SID>md_bullet_list_format_markers(0)<CR>
-xnoremap <buffer> <Leader>mlF :<C-u>'<,'>call <SID>md_bullet_list_format_markers(1)<CR>
+nnoremap <buffer> <Leader>mlF :<C-u>call <SID>md_bullet_list_format_markers('dash')<CR>
+xnoremap <buffer> <Leader>mlf :<C-u>'<,'>call <SID>md_bullet_list_format_markers('same_as_first_item')<CR>
+xnoremap <buffer> <Leader>mlF :<C-u>'<,'>call <SID>md_bullet_list_format_markers('dash')<CR>
 
 "s:md_update_indent_group_marker() {{{4
 function! s:md_update_indent_group_marker(indent_group_markers, indent, marker) abort
@@ -1154,7 +1154,7 @@ function! s:md_ordered_list_insert_items(mode, recursion) range abort
         \ a:mode ==# s:VISUAL_MODE,
         \ a:recursion ==# s:RECURSIVE)
 
-  call s:renumber_ordered_list_items(1, a:firstline, a:lastline)
+  call s:renumber_ordered_list_items('start_from_one', a:firstline, a:lastline)
 endfunction
 
 nnoremap <buffer> <Leader>moi :<C-u>call <SID>md_ordered_list_insert_items('normal', 'non_recursive')<CR>
@@ -1162,7 +1162,7 @@ xnoremap <buffer> <Leader>moi :<C-u>'<,'>call <SID>md_ordered_list_insert_items(
 xnoremap <buffer> <Leader>moI :<C-u>'<,'>call <SID>md_ordered_list_insert_items('visual', 'recursive')<CR>
 
 " s:renumber_ordered_list_items() {{{4
-function! s:renumber_ordered_list_items(start_from_one, start_lnum, end_lnum) abort
+function! s:renumber_ordered_list_items(start_type, start_lnum, end_lnum) abort
   let l:ordered_list_counters = {}
 
   for l:lnum in range(a:start_lnum, a:end_lnum)
@@ -1190,7 +1190,7 @@ function! s:renumber_ordered_list_items(start_from_one, start_lnum, end_lnum) ab
         let l:ordered_list_counters[l:indent_key] += 1
       else
         let l:ordered_list_counters[l:indent_key] =
-              \ l:lnum == a:start_lnum && a:start_from_one
+              \ l:lnum == a:start_lnum && a:start_type ==# 'start_from_one'
               \ ? 1
               \ : (0 < l:indent ? 1 : str2nr(l:number))
       endif
@@ -1206,7 +1206,7 @@ endfunction
 
 " feat: ordered list items formatting (normal/visual mode) {{{3
 " s:md_ordered_list_format_delimiters() {{{4
-function! s:md_ordered_list_format_delimiters(force_dot) range abort
+function! s:md_ordered_list_format_delimiters(format) range abort
   let l:indent_group_delimiters = {}
 
   for l:lnum in range(a:firstline, a:lastline)
@@ -1225,7 +1225,7 @@ function! s:md_ordered_list_format_delimiters(force_dot) range abort
       let l:indent_group_delimiters = s:md_update_indent_group_marker(
             \ l:indent_group_delimiters,
             \ l:indent,
-            \ a:force_dot ? '.' : l:delimiter)
+            \ a:format ==# 'dot' ? '.' : l:delimiter)
 
       let l:new_delimiter = l:indent_group_delimiters[l:indent_key]
 
@@ -1240,20 +1240,20 @@ function! s:md_ordered_list_format_delimiters(force_dot) range abort
   endfor
 endfunction
 
-nnoremap <buffer> <Leader>moF :<C-u>call <SID>md_ordered_list_format_delimiters(1)<CR>
-xnoremap <buffer> <Leader>mof :<C-u>'<,'>call <SID>md_ordered_list_format_delimiters(0)<CR>
-xnoremap <buffer> <Leader>moF :<C-u>'<,'>call <SID>md_ordered_list_format_delimiters(1)<CR>
+nnoremap <buffer> <Leader>moF :<C-u>call <SID>md_ordered_list_format_delimiters('dot')<CR>
+xnoremap <buffer> <Leader>mof :<C-u>'<,'>call <SID>md_ordered_list_format_delimiters('same_as_first_item')<CR>
+xnoremap <buffer> <Leader>moF :<C-u>'<,'>call <SID>md_ordered_list_format_delimiters('dot')<CR>
 
 " feat: ordered list items renumbering (visual mode) {{{3
 " s:md_ordered_list_renumber_items() {{{4
-function! s:md_ordered_list_renumber_items(start_from_one) range abort
+function! s:md_ordered_list_renumber_items(start_type) range abort
   call s:renumber_ordered_list_items(
-        \ a:start_from_one, a:firstline, a:lastline
+        \ a:start_type, a:firstline, a:lastline
         \ )
 endfunction
 
-xnoremap <buffer> <Leader>mon :<C-u>'<,'>call <SID>md_ordered_list_renumber_items(0)<CR>
-xnoremap <buffer> <Leader>moN :<C-u>'<,'>call <SID>md_ordered_list_renumber_items(1)<CR>
+xnoremap <buffer> <Leader>mon :<C-u>'<,'>call <SID>md_ordered_list_renumber_items('keep_first_number')<CR>
+xnoremap <buffer> <Leader>moN :<C-u>'<,'>call <SID>md_ordered_list_renumber_items('start_from_one')<CR>
 
 " feat: ordered list items deletion (normal/visual mode) {{{3
 " s:md_ordered_list_delete_items() {{{4
