@@ -2560,37 +2560,86 @@ nnoremap <silent> <Plug>(mda-link-replace-title) :<C-u>call <SID>md_link_replace
 " s:md_link_replace_selected_url() {{{4
 function! s:md_link_replace_selected_url(title_option) abort
   let l:with_title = a:title_option ==# s:WITH_TITLE
-  call s:replace_selected_url_with_link(l:with_title)
+  let l:start_pos = getpos("'<")
+  let l:end_pos = getpos("'>")
+  let l:mode = visualmode()
+
+  if l:mode ==# "\<C-V>"
+    call s:replace_selected_block_urls_with_links(l:start_pos, l:end_pos, l:with_title)
+  elseif l:mode ==# 'V'
+    call s:replace_selected_line_urls_with_links(l:start_pos, l:end_pos, l:with_title)
+  else
+    call s:replace_selected_url_with_link(l:start_pos, l:end_pos, l:with_title)
+  endif
 endfunction
 
 xnoremap <silent> <Plug>(mda-link-replace-no-title) :<C-u>call <SID>md_link_replace_selected_url('without_title')<CR>
 
-" s:replace_selected_url_with_link() {{{4
-function! s:replace_selected_url_with_link(with_title) abort
-  let l:parts = s:get_selected_url()
+" s:replace_selected_block_urls_with_links() {{{4
+function! s:replace_selected_block_urls_with_links(start_pos, end_pos, with_title) abort
+  let l:start_col = min([a:start_pos[2], a:end_pos[2]])
+  let l:end_col = max([a:start_pos[2], a:end_pos[2]])
 
-  " test
+  for l:lnum in range(a:start_pos[1], a:end_pos[1])
+    let l:line = getline(l:lnum)
+
+    let l:url = strpart(l:line, s:to_byte_idx(l:start_col), l:end_col - l:start_col + 1)
+
+    if !s:is_valid_url(l:url)
+      continue
+    endif
+
+    let l:parts = {
+          \ 'prefix': strpart(l:line, 0, s:prev(l:start_col)),
+          \ 'url': l:url,
+          \ 'suffix': strpart(l:line, l:end_col),
+          \ }
+
+    call s:replace_url_with_link(l:lnum, l:parts, a:with_title)
+  endfor
+endfunction
+
+" s:replace_selected_line_urls_with_links() {{{4
+function! s:replace_selected_line_urls_with_links(start_pos, end_pos, with_title) abort
+  for l:lnum in range(a:start_pos[1], a:end_pos[1])
+    let l:line = getline(l:lnum)
+    let l:url = trim(l:line)
+
+    if !s:is_valid_url(l:url)
+      continue
+    endif
+
+    let l:parts = {
+          \ 'prefix': strpart(l:line, 0, match(l:line, '\S')),
+          \ 'url': l:url,
+          \ 'suffix': '',
+          \ }
+
+    call s:replace_url_with_link(l:lnum, l:parts, a:with_title)
+  endfor
+endfunction
+
+" s:replace_selected_url_with_link() {{{4
+function! s:replace_selected_url_with_link(start_pos, end_pos, with_title) abort
+  let l:parts = s:get_selected_url(a:start_pos, a:end_pos)
+
   if empty(l:parts)
     return
   endif
 
-  let l:lnum = getpos("'<")[1]
-  call s:replace_url_with_link(l:lnum, l:parts, a:with_title)
+  call s:replace_url_with_link(a:start_pos[1], l:parts, a:with_title)
 endfunction
 
 " s:get_selected_url() {{{4
-function! s:get_selected_url() abort
-  let l:start_pos = getpos("'<")
-  let l:end_pos = getpos("'>")
-
+function! s:get_selected_url(start_pos, end_pos) abort
   " Only support single-line selections
-  if l:start_pos[1] != l:end_pos[1]
+  if a:start_pos[1] != a:end_pos[1]
     return {}
   endif
 
-  let l:line = getline(l:start_pos[1])
-  let l:start_col = l:start_pos[2]
-  let l:end_col = l:end_pos[2]
+  let l:line = getline(a:start_pos[1])
+  let l:start_col = a:start_pos[2]
+  let l:end_col = a:end_pos[2]
 
   let l:url = strpart(l:line, s:to_byte_idx(l:start_col), l:end_col - l:start_col + 1)
 
