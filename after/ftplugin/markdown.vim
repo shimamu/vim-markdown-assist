@@ -19,8 +19,8 @@ if get(g:, 'markdown_assist_enable_default_mappings', 1)
   nmap <buffer> <Leader>mfw <Plug>(mda-fenced-code-wrap)
   xmap <buffer> <Leader>mfw <Plug>(mda-fenced-code-wrap)
 
-  nmap <buffer> <Leader>mRi <Plug>(mda-link-ref-insert)
-  xmap <buffer> <Leader>mRi <Plug>(mda-link-ref-insert)
+  nmap <buffer> <Leader>mri <Plug>(mda-link-ref-insert)
+  xmap <buffer> <Leader>mri <Plug>(mda-link-ref-insert)
 
   nmap <buffer> <Leader>mtw <Plug>(mda-table-wrap)
   xmap <buffer> <Leader>mtw <Plug>(mda-table-wrap)
