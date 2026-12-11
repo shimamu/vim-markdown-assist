@@ -109,10 +109,10 @@ if get(g:, 'markdown_assist_enable_default_mappings', 1)
   xmap <buffer> <Leader>mar <Plug>(mda-link-replace-no-title)
   xmap <buffer> <Leader>maR <Plug>(mda-link-replace-title)
 
-  nmap <buffer> <Leader>maw <Plug>(mda-link-text-wrap)
-  xmap <buffer> <Leader>maw <Plug>(mda-link-text-wrap)
-  nmap <buffer> <Leader>maW <Plug>(mda-link-text-wrap-url)
-  xmap <buffer> <Leader>maW <Plug>(mda-link-text-wrap-url)
+  nmap <buffer> <Leader>mxw <Plug>(mda-link-text-wrap)
+  xmap <buffer> <Leader>mxw <Plug>(mda-link-text-wrap)
+  nmap <buffer> <Leader>mxW <Plug>(mda-link-text-wrap-url)
+  xmap <buffer> <Leader>mxW <Plug>(mda-link-text-wrap-url)
 endif
 
 " Local options {{{1
