@@ -8,6 +8,113 @@ if !exists('g:MD_TABLE_CELL_MIN_WIDTH')
   let g:MD_TABLE_CELL_MIN_WIDTH = 0
 endif
 
+" Mappings {{{2
+" Default mappings {{{3
+if get(g:, 'markdown_assist_enable_default_mappings', 1)
+
+  nmap <buffer> <Leader>mhi <Plug>(mda-heading-insert)
+  nmap <buffer> <Leader>mhu <Plug>(mda-heading-unwrap)
+  nmap <buffer> <Leader>mhd <Plug>(mda-heading-delete)
+
+  nmap <buffer> <Leader>mfw <Plug>(mda-fenced-code-wrap)
+  xmap <buffer> <Leader>mfw <Plug>(mda-fenced-code-wrap)
+
+  nmap <buffer> <Leader>mRi <Plug>(mda-link-ref-insert)
+  xmap <buffer> <Leader>mRi <Plug>(mda-link-ref-insert)
+
+  nmap <buffer> <Leader>mtw <Plug>(mda-table-wrap)
+  xmap <buffer> <Leader>mtw <Plug>(mda-table-wrap)
+  nmap <buffer> <Leader>mtf <Plug>(mda-table-format)
+  nmap <buffer> <Leader>mtah <Plug>(mda-table-add-column-left)
+  nmap <buffer> <Leader>mtal <Plug>(mda-table-add-column-right)
+  nmap <buffer> <Leader>mtmh <Plug>(mda-table-move-column-left)
+  nmap <buffer> <Leader>mtml <Plug>(mda-table-move-column-right)
+  nmap <buffer> <S-Tab> <Plug>(mda-table-move-cell-left)
+  nmap <buffer> <Tab> <Plug>(mda-table-move-cell-right)
+  nmap <buffer> <Leader>mtd <Plug>(mda-table-delete-column)
+
+  nmap <buffer> <Leader>mqi <Plug>(mda-quote-insert)
+  xmap <buffer> <Leader>mqi <Plug>(mda-quote-insert)
+  nmap <buffer> <Leader>mqf <Plug>(mda-quote-format)
+  xmap <buffer> <Leader>mqf <Plug>(mda-quote-format)
+  nmap <buffer> <Leader>mqu <Plug>(mda-quote-unwrap)
+  xmap <buffer> <Leader>mqu <Plug>(mda-quote-unwrap)
+  nmap <buffer> <Leader>mqd <Plug>(mda-quote-delete)
+  xmap <buffer> <Leader>mqd <Plug>(mda-quote-delete)
+
+  nmap <buffer> <Leader>mli <Plug>(mda-bullet-insert)
+  xmap <buffer> <Leader>mli <Plug>(mda-bullet-insert)
+  xmap <buffer> <Leader>mlI <Plug>(mda-bullet-insert-recursive)
+  nmap <buffer> <Leader>mlF <Plug>(mda-bullet-format-dash)
+  xmap <buffer> <Leader>mlf <Plug>(mda-bullet-format)
+  xmap <buffer> <Leader>mlF <Plug>(mda-bullet-format-dash)
+  nmap <buffer> <Leader>mld <Plug>(mda-bullet-delete)
+  xmap <buffer> <Leader>mld <Plug>(mda-bullet-delete)
+
+  imap <buffer> <CR> <Plug>(mda-list-continue-prev)
+  nmap <buffer> o <Plug>(mda-list-continue-prev)
+  nmap <buffer> O <Plug>(mda-list-continue-next)
+
+  nmap <buffer> <Leader>moi <Plug>(mda-ordered-insert)
+  xmap <buffer> <Leader>moi <Plug>(mda-ordered-insert)
+  xmap <buffer> <Leader>moI <Plug>(mda-ordered-insert-recursive)
+  nmap <buffer> <Leader>moF <Plug>(mda-ordered-format-dot)
+  xmap <buffer> <Leader>mof <Plug>(mda-ordered-format)
+  xmap <buffer> <Leader>moF <Plug>(mda-ordered-format-dot)
+  xmap <buffer> <Leader>mon <Plug>(mda-ordered-renumber-keep)
+  xmap <buffer> <Leader>moN <Plug>(mda-ordered-renumber-one)
+  nmap <buffer> <Leader>mod <Plug>(mda-ordered-delete)
+  xmap <buffer> <Leader>mod <Plug>(mda-ordered-delete)
+
+  nmap <buffer> <Leader>mki <Plug>(mda-task-insert)
+  xmap <buffer> <Leader>mki <Plug>(mda-task-insert)
+  xmap <buffer> <Leader>mkI <Plug>(mda-task-insert-recursive)
+  nmap <buffer> <Leader>mkk <Plug>(mda-task-done)
+  xmap <buffer> <Leader>mkk <Plug>(mda-task-done)
+  nmap <buffer> <Leader>mk<Space> <Plug>(mda-task-undone)
+  xmap <buffer> <Leader>mk<Space> <Plug>(mda-task-undone)
+  nmap <buffer> <Leader>mkt <Plug>(mda-task-toggle)
+  xmap <buffer> <Leader>mkt <Plug>(mda-task-toggle)
+  nmap <buffer> <Leader>mks <Plug>(mda-task-sort)
+  nmap <buffer> <Leader>mkS <Plug>(mda-task-sort-recursive)
+  nmap <buffer> <Leader>mku <Plug>(mda-task-unwrap)
+  xmap <buffer> <Leader>mku <Plug>(mda-task-unwrap)
+  nmap <buffer> <Leader>mkd <Plug>(mda-task-delete)
+  xmap <buffer> <Leader>mkd <Plug>(mda-task-delete)
+
+  nmap <buffer> <Leader>mcw <Plug>(mda-code-wrap)
+  xmap <buffer> <Leader>mcw <Plug>(mda-code-wrap)
+  nmap <buffer> <Leader>mcu <Plug>(mda-code-unwrap)
+
+  nmap <buffer> <Leader>mbw <Plug>(mda-bold-wrap)
+  xmap <buffer> <Leader>mbw <Plug>(mda-bold-wrap)
+  nmap <buffer> <Leader>mbu <Plug>(mda-bold-unwrap)
+
+  nmap <buffer> <Leader>miw <Plug>(mda-italic-wrap)
+  xmap <buffer> <Leader>miw <Plug>(mda-italic-wrap)
+  nmap <buffer> <Leader>miu <Plug>(mda-italic-unwrap)
+
+  nmap <buffer> <Leader>mwu <Plug>(mda-wrapper-unwrap)
+
+  nmap <buffer> <Leader>mai <Plug>(mda-link-clip-no-title-before)
+  nmap <buffer> <Leader>maa <Plug>(mda-link-clip-no-title-after)
+  nmap <buffer> <Leader>maI <Plug>(mda-link-clip-title-before)
+  nmap <buffer> <Leader>maA <Plug>(mda-link-clip-title-after)
+  nmap <buffer> <Leader>mapp <Plug>(mda-link-reg-no-title-before)
+  nmap <buffer> <Leader>maPP <Plug>(mda-link-reg-no-title-after)
+  nmap <buffer> <Leader>map <Plug>(mda-link-reg-title-before)
+  nmap <buffer> <Leader>maP <Plug>(mda-link-reg-title-after)
+  nmap <buffer> <Leader>mar <Plug>(mda-link-replace-no-title)
+  nmap <buffer> <Leader>maR <Plug>(mda-link-replace-title)
+  xmap <buffer> <Leader>mar <Plug>(mda-link-replace-no-title)
+  xmap <buffer> <Leader>maR <Plug>(mda-link-replace-title)
+
+  nmap <buffer> <Leader>maw <Plug>(mda-link-text-wrap)
+  xmap <buffer> <Leader>maw <Plug>(mda-link-text-wrap)
+  nmap <buffer> <Leader>maW <Plug>(mda-link-text-wrap-url)
+  xmap <buffer> <Leader>maW <Plug>(mda-link-text-wrap-url)
+endif
+
 " Local options {{{1
 " Automatic formatting {{{2
 " Comment leader {{{3
@@ -45,7 +152,7 @@ function! s:md_heading_insert(count) abort
   call cursor(line('.'), l:col - l:current_mark_len + l:next_level + s:MD_MARKER_SPACE_LEN)
 endfunction
 
-nnoremap <buffer> <Leader>mhi :<C-u>call <SID>md_heading_insert(v:count1)<CR>
+nnoremap <silent> <Plug>(mda-heading-insert) :<C-u>call <SID>md_heading_insert(v:count1)<CR>
 
 " feat: heading unwrapping (normal mode) {{{3
 " s:md_heading_unwrap() {{{4
@@ -72,7 +179,7 @@ function! s:md_heading_unwrap(count) abort
   call cursor(line('.'), l:col - l:current_mark_len + l:next_level + l:space_len)
 endfunction
 
-nnoremap <buffer> <Leader>mhu :<C-u>call <SID>md_heading_unwrap(v:count1)<CR>
+nnoremap <silent> <Plug>(mda-heading-unwrap) :<C-u>call <SID>md_heading_unwrap(v:count1)<CR>
 
 " feat: heading deletion (normal mode) {{{3
 " s:md_heading_delete() {{{4
@@ -90,7 +197,7 @@ function! s:md_heading_delete() abort
   call cursor(line('.'), l:col - l:current_mark_len)
 endfunction
 
-nnoremap <buffer> <Leader>mhd :<C-u>call <SID>md_heading_delete()<CR>
+nnoremap <silent> <Plug>(mda-heading-delete) :<C-u>call <SID>md_heading_delete()<CR>
 
 " 4.5 Fenced code blocks {{{2
 " feat: fenced code block wrapping (normal/visual mode) {{{3
@@ -105,8 +212,8 @@ function! s:md_fenced_code_block_wrap() range abort
   call cursor(s:next(line('.')), col('.'))
 endfunction
 
-nnoremap <buffer> <Leader>mfw :<C-u>call <SID>md_fenced_code_block_wrap()<CR>
-xnoremap <buffer> <Leader>mfw :<C-u>'<,'>call <SID>md_fenced_code_block_wrap()<CR>
+nnoremap <silent> <Plug>(mda-fenced-code-wrap) :<C-u>call <SID>md_fenced_code_block_wrap()<CR>
+xnoremap <silent> <Plug>(mda-fenced-code-wrap) :<C-u>'<,'>call <SID>md_fenced_code_block_wrap()<CR>
 
 " 4.7 Link reference definitions {{{2
 " feat: link reference definition insertion (normal/visual mode) {{{3
@@ -124,8 +231,8 @@ function! s:md_link_reference_definition_insert() range abort
   endfor
 endfunction
 
-nnoremap <buffer> <Leader>mRi :<C-u>call <SID>md_link_reference_definition_insert()<CR>
-xnoremap <buffer> <Leader>mRi :<C-u>'<,'>call <SID>md_link_reference_definition_insert()<CR>
+nnoremap <silent> <Plug>(mda-link-ref-insert) :<C-u>call <SID>md_link_reference_definition_insert()<CR>
+xnoremap <silent> <Plug>(mda-link-ref-insert) :<C-u>'<,'>call <SID>md_link_reference_definition_insert()<CR>
 
 " feat: link label insertion (insert mode) {{{3
 " s:md_link_label_insert() {{{4
@@ -213,8 +320,8 @@ function! s:md_table_wrap() range abort
   call s:format_table()
 endfunction
 
-nnoremap <buffer> <Leader>mtw :<C-u>call <SID>md_table_wrap()<CR>
-xnoremap <buffer> <Leader>mtw :<C-u>'<,'>call <SID>md_table_wrap()<CR>
+nnoremap <Plug>(mda-table-wrap) :<C-u>call <SID>md_table_wrap()<CR>
+xnoremap <Plug>(mda-table-wrap) :<C-u>'<,'>call <SID>md_table_wrap()<CR>
 
 " s:is_table_line() {{{4
 function! s:is_table_line(lnum)
@@ -402,11 +509,12 @@ function! s:get_alignment(cell)
 endfunction
 
 " feat: table formatting (normal mode) {{{3
+" s:md_table_format() {{{4
 function! s:md_table_format(...)
   call s:format_table()
 endfunction
 
-nnoremap <buffer> <Leader>mtf :<C-u>call <SID>md_table_format()<CR>
+nnoremap <silent> <Plug>(mda-table-format) :<C-u>call <SID>md_table_format()<CR>
 
 " feat: table column insertion (normal mode) {{{3
 " s:md_table_add_column() {{{4
@@ -418,10 +526,8 @@ function! s:md_table_add_column(side)
   call s:add_table_column(l:direction)
 endfunction
 
-nnoremap <buffer> <Leader>mtah :<C-u>call <SID>md_table_add_column('left')<CR>
-
-" mappings {{{4
-nnoremap <buffer> <Leader>mtal :<C-u>call <SID>md_table_add_column('right')<CR>
+nnoremap <silent> <Plug>(mda-table-add-column-left) :<C-u>call <SID>md_table_add_column('left')<CR>
+nnoremap <silent> <Plug>(mda-table-add-column-right) :<C-u>call <SID>md_table_add_column('right')<CR>
 
 " s:add_table_column() {{{4
 function! s:add_table_column(direction)
@@ -483,10 +589,8 @@ function! s:md_table_move_column(side) abort
   call s:move_table_column(l:direction)
 endfunction
 
-nnoremap <buffer> <Leader>mtmh :<C-u>call <SID>md_table_move_column('left')<CR>
-
-" mappings {{{4
-nnoremap <buffer> <Leader>mtml :<C-u>call <SID>md_table_move_column('right')<CR>
+nnoremap <silent> <Plug>(mda-table-move-column-left) :<C-u>call <SID>md_table_move_column('left')<CR>
+nnoremap <silent> <Plug>(mda-table-move-column-right) :<C-u>call <SID>md_table_move_column('right')<CR>
 
 " s:move_table_column() {{{4
 function! s:move_table_column(direction) abort
@@ -571,10 +675,8 @@ function! s:md_table_move_cell_cursor(side) abort
   return s:move_table_cell_cursor(l:direction)
 endfunction
 
-nnoremap <buffer> <expr> <S-Tab> <SID>md_table_move_cell_cursor('left')
-
-" mappings {{{4
-nnoremap <buffer> <expr> <Tab> <SID>md_table_move_cell_cursor('right')
+nnoremap <expr> <Plug>(mda-table-move-cell-left) <SID>md_table_move_cell_cursor('left')
+nnoremap <expr> <Plug>(mda-table-move-cell-right) <SID>md_table_move_cell_cursor('right')
 
 " s:move_cursor_table_cell() {{{4
 function! s:move_table_cell_cursor(direction) abort
@@ -829,7 +931,7 @@ function! s:md_table_delete_column() abort
   call cursor(l:lnum, s:next(l:boundary_col + s:MD_MARKER_SPACE_LEN))
 endfunction
 
-nnoremap <buffer> <Leader>mtd :<C-u>call <SID>md_table_delete_column()<CR>
+nnoremap <silent> <Plug>(mda-table-delete-column) :<C-u>call <SID>md_table_delete_column()<CR>
 
 " GFM Spec 5. Container blocks {{{1
 " 5.1 Block quotes {{{2
@@ -845,8 +947,8 @@ function! s:md_block_quote_insert() range abort
   endfor
 endfunction
 
-nnoremap <buffer> <Leader>mqi :<C-u>call <SID>md_block_quote_insert()<CR>
-xnoremap <buffer> <Leader>mqi :call <SID>md_block_quote_insert()<CR>
+nnoremap <silent> <Plug>(mda-quote-insert) :<C-u>call <SID>md_block_quote_insert()<CR>
+xnoremap <silent> <Plug>(mda-quote-insert) :call <SID>md_block_quote_insert()<CR>
 
 " feat: block quote formatting (normal/visual mode) {{{3
 " s:md_block_quote_format() {{{4
@@ -878,8 +980,8 @@ function! s:md_block_quote_format() range abort
   endfor
 endfunction
 
-nnoremap <buffer> <Leader>mqf :<C-u>call <SID>md_block_quote_format()<CR>
-xnoremap <buffer> <Leader>mqf :<C-u>'<,'>call <SID>md_block_quote_format()<CR>
+nnoremap <silent> <Plug>(mda-quote-format) :<C-u>call <SID>md_block_quote_format()<CR>
+xnoremap <silent> <Plug>(mda-quote-format) :<C-u>'<,'>call <SID>md_block_quote_format()<CR>
 
 " feat: block quote unwrapping (normal/visual mode) {{{3
 " s:md_block_quote_unwrap() {{{4
@@ -887,8 +989,8 @@ function! s:md_block_quote_unwrap() range abort
   call s:remove_block_quote_markers(0, a:firstline, a:lastline)
 endfunction
 
-nnoremap <buffer> <Leader>mqu :<C-u>call <SID>md_block_quote_unwrap()<CR>
-xnoremap <buffer> <Leader>mqu :<C-u>'<,'>call <SID>md_block_quote_unwrap()<CR>
+nnoremap <silent> <Plug>(mda-quote-unwrap) :<C-u>call <SID>md_block_quote_unwrap()<CR>
+xnoremap <silent> <Plug>(mda-quote-unwrap) :<C-u>'<,'>call <SID>md_block_quote_unwrap()<CR>
 
 " s:remove_block_quote_markers() {{{4
 function! s:remove_block_quote_markers(delete_all, start_lnum, end_lnum) abort
@@ -917,8 +1019,8 @@ function! s:md_block_quote_delete() range abort
   call s:remove_block_quote_markers(1, a:firstline, a:lastline)
 endfunction
 
-nnoremap <buffer> <Leader>mqd :<C-u>call <SID>md_block_quote_delete()<CR>
-xnoremap <buffer> <Leader>mqd :<C-u>'<,'>call <SID>md_block_quote_delete()<CR>
+nnoremap <silent> <Plug>(mda-quote-delete) :<C-u>call <SID>md_block_quote_delete()<CR>
+xnoremap <silent> <Plug>(mda-quote-delete) :<C-u>'<,'>call <SID>md_block_quote_delete()<CR>
 
 " 5.2 List items {{{2
 " feat: bullet list items continuation {{{3
@@ -939,9 +1041,9 @@ function! s:md_bullet_list_insert_items(mode, recursion) range abort
         \ a:recursion ==# s:RECURSIVE)
 endfunction
 
-nnoremap <buffer> <Leader>mli :<C-u>call <SID>md_bullet_list_insert_items('normal', 'non_recursive')<CR>
-xnoremap <buffer> <Leader>mli :<C-u>'<,'>call <SID>md_bullet_list_insert_items('visual', 'non_recursive')<CR>
-xnoremap <buffer> <Leader>mlI :<C-u>'<,'>call <SID>md_bullet_list_insert_items('visual', 'recursive')<CR>
+nnoremap <silent> <Plug>(mda-bullet-insert) :<C-u>call <SID>md_bullet_list_insert_items('normal', 'non_recursive')<CR>
+xnoremap <silent> <Plug>(mda-bullet-insert) :<C-u>'<,'>call <SID>md_bullet_list_insert_items('visual', 'non_recursive')<CR>
+xnoremap <silent> <Plug>(mda-bullet-insert-recursive) :<C-u>'<,'>call <SID>md_bullet_list_insert_items('visual', 'recursive')<CR>
 
 " s:insert_list_items() {{{4
 function! s:insert_list_items(start_lnum, end_lnum, marker, visual_mode, recursive) abort
@@ -1046,7 +1148,7 @@ function! s:md_bullet_list_format_markers(format) range abort
       let l:indent = indent(l:lnum)
       let l:indent_key = string(l:indent)
 
-      let l:indent_group_markers = s:md_update_indent_group_marker(
+      let l:indent_group_markers = s:update_indent_group_marker(
             \ l:indent_group_markers,
             \ l:indent,
             \ a:format ==# 'dash' ? '-' : l:marker)
@@ -1066,12 +1168,12 @@ function! s:md_bullet_list_format_markers(format) range abort
   endfor
 endfunction
 
-nnoremap <buffer> <Leader>mlF :<C-u>call <SID>md_bullet_list_format_markers('dash')<CR>
-xnoremap <buffer> <Leader>mlf :<C-u>'<,'>call <SID>md_bullet_list_format_markers('same_as_first_item')<CR>
-xnoremap <buffer> <Leader>mlF :<C-u>'<,'>call <SID>md_bullet_list_format_markers('dash')<CR>
+nnoremap <silent> <Plug>(mda-bullet-format-dash) :<C-u>call <SID>md_bullet_list_format_markers('dash')<CR>
+xnoremap <silent> <Plug>(mda-bullet-format) :<C-u>'<,'>call <SID>md_bullet_list_format_markers('same_as_first_item')<CR>
+xnoremap <silent> <Plug>(mda-bullet-format-dash) :<C-u>'<,'>call <SID>md_bullet_list_format_markers('dash')<CR>
 
-"s:md_update_indent_group_marker() {{{4
-function! s:md_update_indent_group_marker(indent_group_markers, indent, marker) abort
+" s:update_indent_group_marker() {{{4
+function! s:update_indent_group_marker(indent_group_markers, indent, marker) abort
   let l:indent_key = string(a:indent)
 
   " Reset markers for deeper indentation levels.
@@ -1095,8 +1197,8 @@ function! s:md_bullet_list_delete_items() range abort
   call s:remove_bullet_list_markers(a:firstline, a:lastline)
 endfunction
 
-nnoremap <buffer> <Leader>mld :<C-u>call <SID>md_bullet_list_delete_items()<CR>
-xnoremap <buffer> <Leader>mld :<C-u>'<,'>call <SID>md_bullet_list_delete_items()<CR>
+nnoremap <silent> <Plug>(mda-bullet-delete) :<C-u>call <SID>md_bullet_list_delete_items()<CR>
+xnoremap <silent> <Plug>(mda-bullet-delete) :<C-u>'<,'>call <SID>md_bullet_list_delete_items()<CR>
 
 " s:remove_bullet_list_markers() {{{4
 function! s:remove_bullet_list_markers(start_lnum, end_lnum) abort
@@ -1136,9 +1238,9 @@ function! s:md_list_item_continue(relative_to) abort
   return l:result
 endfunction
 
-inoremap <buffer> <expr> <CR> "\<CR>\<C-r>=<SID>md_list_item_continue('prev')<CR>"
-nnoremap <buffer> <expr> o "o\<C-r>=<SID>md_list_item_continue('prev')<CR>"
-nnoremap <buffer> <expr> O "O\<C-r>=<SID>md_list_item_continue('next')<CR>"
+inoremap <expr> <Plug>(mda-list-continue-prev) "\<CR>\<C-r>=<SID>md_list_item_continue('prev')<CR>"
+nnoremap <expr> <Plug>(mda-list-continue-prev) "o\<C-r>=<SID>md_list_item_continue('prev')<CR>"
+nnoremap <expr> <Plug>(mda-list-continue-next) "O\<C-r>=<SID>md_list_item_continue('next')<CR>"
 
 " s:continue_ordered_list_item() {{{4
 function! s:continue_ordered_list_item(lnum, offset) abort
@@ -1165,9 +1267,9 @@ function! s:md_ordered_list_insert_items(mode, recursion) range abort
   call s:renumber_ordered_list_items('start_from_one', a:firstline, a:lastline)
 endfunction
 
-nnoremap <buffer> <Leader>moi :<C-u>call <SID>md_ordered_list_insert_items('normal', 'non_recursive')<CR>
-xnoremap <buffer> <Leader>moi :<C-u>'<,'>call <SID>md_ordered_list_insert_items('visual', 'non_recursive')<CR>
-xnoremap <buffer> <Leader>moI :<C-u>'<,'>call <SID>md_ordered_list_insert_items('visual', 'recursive')<CR>
+nnoremap <silent> <Plug>(mda-ordered-insert) :<C-u>call <SID>md_ordered_list_insert_items('normal', 'non_recursive')<CR>
+xnoremap <silent> <Plug>(mda-ordered-insert) :<C-u>'<,'>call <SID>md_ordered_list_insert_items('visual', 'non_recursive')<CR>
+xnoremap <silent> <Plug>(mda-ordered-insert-recursive) :<C-u>'<,'>call <SID>md_ordered_list_insert_items('visual', 'recursive')<CR>
 
 " s:renumber_ordered_list_items() {{{4
 function! s:renumber_ordered_list_items(start_type, start_lnum, end_lnum) abort
@@ -1230,7 +1332,7 @@ function! s:md_ordered_list_format_delimiters(format) range abort
       let l:indent = indent(l:lnum)
       let l:indent_key = string(l:indent)
 
-      let l:indent_group_delimiters = s:md_update_indent_group_marker(
+      let l:indent_group_delimiters = s:update_indent_group_marker(
             \ l:indent_group_delimiters,
             \ l:indent,
             \ a:format ==# 'dot' ? '.' : l:delimiter)
@@ -1248,9 +1350,9 @@ function! s:md_ordered_list_format_delimiters(format) range abort
   endfor
 endfunction
 
-nnoremap <buffer> <Leader>moF :<C-u>call <SID>md_ordered_list_format_delimiters('dot')<CR>
-xnoremap <buffer> <Leader>mof :<C-u>'<,'>call <SID>md_ordered_list_format_delimiters('same_as_first_item')<CR>
-xnoremap <buffer> <Leader>moF :<C-u>'<,'>call <SID>md_ordered_list_format_delimiters('dot')<CR>
+nnoremap <silent> <Plug>(mda-ordered-format-dot) :<C-u>call <SID>md_ordered_list_format_delimiters('dot')<CR>
+xnoremap <silent> <Plug>(mda-ordered-format) :<C-u>'<,'>call <SID>md_ordered_list_format_delimiters('same_as_first_item')<CR>
+xnoremap <silent> <Plug>(mda-ordered-format-dot) :<C-u>'<,'>call <SID>md_ordered_list_format_delimiters('dot')<CR>
 
 " feat: ordered list items renumbering (visual mode) {{{3
 " s:md_ordered_list_renumber_items() {{{4
@@ -1260,8 +1362,8 @@ function! s:md_ordered_list_renumber_items(start_type) range abort
         \ )
 endfunction
 
-xnoremap <buffer> <Leader>mon :<C-u>'<,'>call <SID>md_ordered_list_renumber_items('keep_first_number')<CR>
-xnoremap <buffer> <Leader>moN :<C-u>'<,'>call <SID>md_ordered_list_renumber_items('start_from_one')<CR>
+xnoremap <silent> <Plug>(mda-ordered-renumber-keep) :<C-u>'<,'>call <SID>md_ordered_list_renumber_items('keep_first_number')<CR>
+xnoremap <silent> <Plug>(mda-ordered-renumber-one) :<C-u>'<,'>call <SID>md_ordered_list_renumber_items('start_from_one')<CR>
 
 " feat: ordered list items deletion (normal/visual mode) {{{3
 " s:md_ordered_list_delete_items() {{{4
@@ -1269,8 +1371,8 @@ function! s:md_ordered_list_delete_items() range abort
   call s:remove_ordered_list_markers(a:firstline, a:lastline)
 endfunction
 
-nnoremap <buffer> <Leader>mod :<C-u>call <SID>md_ordered_list_delete_items()<CR>
-xnoremap <buffer> <Leader>mod :<C-u>'<,'>call <SID>md_ordered_list_delete_items()<CR>
+nnoremap <silent> <Plug>(mda-ordered-delete) :<C-u>call <SID>md_ordered_list_delete_items()<CR>
+xnoremap <silent> <Plug>(mda-ordered-delete) :<C-u>'<,'>call <SID>md_ordered_list_delete_items()<CR>
 
 " s:remove_ordered_list_markers() {{{4
 function! s:remove_ordered_list_markers(start_lnum, end_lnum) abort
@@ -1597,9 +1699,9 @@ function! s:md_task_list_insert_items(mode, recursion) range abort
         \ a:recursion ==# s:RECURSIVE)
 endfunction
 
-nnoremap <buffer> <Leader>mki :<C-u>call <SID>md_task_list_insert_items('normal', 'non_recursive')<CR>
-xnoremap <buffer> <Leader>mki :<C-u>'<,'>call <SID>md_task_list_insert_items('visual', 'non_recursive')<CR>
-xnoremap <buffer> <Leader>mkI :<C-u>'<,'>call <SID>md_task_list_insert_items('visual', 'recursive')<CR>
+nnoremap <silent> <Plug>(mda-task-insert) :<C-u>call <SID>md_task_list_insert_items('normal', 'non_recursive')<CR>
+xnoremap <silent> <Plug>(mda-task-insert) :<C-u>'<,'>call <SID>md_task_list_insert_items('visual', 'non_recursive')<CR>
+xnoremap <silent> <Plug>(mda-task-insert-recursive) :<C-u>'<,'>call <SID>md_task_list_insert_items('visual', 'recursive')<CR>
 
 " feat: task list items state setting (normal/visual mode) {{{3
 " s:md_task_list_set_items_state() {{{4
@@ -1615,10 +1717,10 @@ function! s:md_task_list_set_items_state(task_state) range abort
   endfor
 endfunction
 
-nnoremap <buffer> <Leader>mkk :<C-u>call <SID>md_task_list_set_items_state('done')<CR>
-xnoremap <buffer> <Leader>mkk :<C-u>'<,'>call <SID>md_task_list_set_items_state('done')<CR>
-nnoremap <buffer> <Leader>mk<Space> :<C-u>call <SID>md_task_list_set_items_state('not_done')<CR>
-xnoremap <buffer> <Leader>mk<Space> :<C-u>'<,'>call <SID>md_task_list_set_items_state('not_done')<CR>
+nnoremap <silent> <Plug>(mda-task-done) :<C-u>call <SID>md_task_list_set_items_state('done')<CR>
+xnoremap <silent> <Plug>(mda-task-done) :<C-u>'<,'>call <SID>md_task_list_set_items_state('done')<CR>
+nnoremap <silent> <Plug>(mda-task-undone) :<C-u>call <SID>md_task_list_set_items_state('not_done')<CR>
+xnoremap <silent> <Plug>(mda-task-undone) :<C-u>'<,'>call <SID>md_task_list_set_items_state('not_done')<CR>
 
 " s:set_task_list_item_state() {{{4
 function! s:set_task_list_item_state(line, mark) abort
@@ -1646,8 +1748,8 @@ function! s:md_task_list_toggle_items_state() range abort
   endfor
 endfunction
 
-nnoremap <buffer> <Leader>mkt :<C-u>call <SID>md_task_list_toggle_items_state()<CR>
-xnoremap <buffer> <Leader>mkt :<C-u>'<,'>call <SID>md_task_list_toggle_items_state()<CR>
+nnoremap <Plug>(mda-task-toggle) :<C-u>call <SID>md_task_list_toggle_items_state()<CR>
+xnoremap <Plug>(mda-task-toggle) :<C-u>'<,'>call <SID>md_task_list_toggle_items_state()<CR>
 
 " feat: task list items sorting (non-recursive) (normal mode) {{{3
 " s:md_task_list_sort_items() {{{4
@@ -1704,7 +1806,7 @@ function! s:md_task_list_sort_items(recursion) abort
         \ a:recursion ==# s:RECURSIVE)
 endfunction
 
-nnoremap <buffer> <Leader>mks :<C-u>call <SID>md_task_list_sort_items('non_recursive')<CR>
+nnoremap <silent> <Plug>(mda-task-sort) :<C-u>call <SID>md_task_list_sort_items('non_recursive')<CR>
 
 " s:get_list_item_info() {{{4
 function! s:get_list_item_info(line) abort
@@ -1936,7 +2038,8 @@ function! s:compare_task_list_items(item1, item2) abort
 endfunction
 
 " feat: task list items sorting (recursive) (normal mode) {{{3
-nnoremap <buffer> <Leader>mkS :<C-u>call <SID>md_task_list_sort_items('recursive')<CR>
+" mappings {{{4
+nnoremap <silent> <Plug>(mda-task-sort-recursive) :<C-u>call <SID>md_task_list_sort_items('recursive')<CR>
 
 " feat: task list items unwrapping (normal/visual mode) {{{3
 " s:md_task_list_unwrap_items() {{{4
@@ -1944,8 +2047,8 @@ function! s:md_task_list_unwrap_items() range abort
   call s:remove_task_list_markers(0, a:firstline, a:lastline)
 endfunction
 
-nnoremap <buffer> <Leader>mku :<C-u>call <SID>md_task_list_unwrap_items()<CR>
-xnoremap <buffer> <Leader>mku :<C-u>'<,'>call <SID>md_task_list_unwrap_items()<CR>
+nnoremap <silent> <Plug>(mda-task-unwrap) :<C-u>call <SID>md_task_list_unwrap_items()<CR>
+xnoremap <silent> <Plug>(mda-task-unwrap) :<C-u>'<,'>call <SID>md_task_list_unwrap_items()<CR>
 
 " s:remove_task_list_markers() {{{4
 function! s:remove_task_list_markers(delete_bullet, start_lnum, end_lnum) abort
@@ -1973,8 +2076,8 @@ function! s:md_task_list_delete_items() range abort
   call s:remove_task_list_markers(1, a:firstline, a:lastline)
 endfunction
 
-nnoremap <buffer> <Leader>mkd :<C-u>call <SID>md_task_list_delete_items()<CR>
-xnoremap <buffer> <Leader>mkd :<C-u>'<,'>call <SID>md_task_list_delete_items()<CR>
+nnoremap <silent> <Plug>(mda-task-delete) :<C-u>call <SID>md_task_list_delete_items()<CR>
+xnoremap <silent> <Plug>(mda-task-delete) :<C-u>'<,'>call <SID>md_task_list_delete_items()<CR>
 
 " GFM Spec 6. Inlines {{{1
 " 6.3 Code spans {{{2
@@ -1990,14 +2093,14 @@ function! s:md_code_span_wrap_in_normal_mode(type) abort
   call s:wrap_text_in_normal_mode(a:type, s:MD_CODE_SPAN)
 endfunction
 
-nnoremap <buffer> <Leader>mcw :<C-u>set operatorfunc=<SID>md_code_span_wrap_in_normal_mode<CR>g@
+nnoremap <silent> <Plug>(mda-code-wrap) :<C-u>set operatorfunc=<SID>md_code_span_wrap_in_normal_mode<CR>g@
 
 " s:md_code_span_wrap_in_visual_mode() {{{4
 function! s:md_code_span_wrap_in_visual_mode() abort
   call s:wrap_text_in_visual_mode(s:MD_CODE_SPAN)
 endfunction
 
-xnoremap <buffer> <Leader>mcw :<C-u>call <SID>md_code_span_wrap_in_visual_mode()<CR>
+xnoremap <silent> <Plug>(mda-code-wrap) :<C-u>call <SID>md_code_span_wrap_in_visual_mode()<CR>
 
 " s:wrap_text_in_normal_mode() {{{4
 function! s:wrap_text_in_normal_mode(type, wrapper) abort
@@ -2130,7 +2233,7 @@ function! s:md_code_span_unwrap() abort
   call s:unwrap_wrappers([s:MD_CODE_SPAN])
 endfunction
 
-nnoremap <buffer> <Leader>mcu :<C-u>call <SID>md_code_span_unwrap()<CR>
+nnoremap <silent> <Plug>(mda-code-unwrap) :<C-u>call <SID>md_code_span_unwrap()<CR>
 
 " s:unwrap_wrappers() {{{4
 function! s:unwrap_wrappers(wrappers) abort
@@ -2183,14 +2286,14 @@ function! s:md_bold_wrap_in_normal_mode(type) abort
   call s:wrap_text_in_normal_mode(a:type, s:MD_EMPHASIS_BOLD)
 endfunction
 
-nnoremap <buffer> <Leader>mbw :<C-u>set operatorfunc=<SID>md_bold_wrap_in_normal_mode<CR>g@
+nnoremap <silent> <Plug>(mda-bold-wrap) :<C-u>set operatorfunc=<SID>md_bold_wrap_in_normal_mode<CR>g@
 
 " s:md_bold_wrap_in_visual_mode() {{{4
 function! s:md_bold_wrap_in_visual_mode() abort
   call s:wrap_text_in_visual_mode(s:MD_EMPHASIS_BOLD)
 endfunction
 
-xnoremap <buffer> <Leader>mbw :<C-u>call <SID>md_bold_wrap_in_visual_mode()<CR>
+xnoremap <silent> <Plug>(mda-bold-wrap) :<C-u>call <SID>md_bold_wrap_in_visual_mode()<CR>
 
 " feat: bold text unwrapping (normal mode) {{{3
 " s:md_bold_unwrap() {{{4
@@ -2198,7 +2301,7 @@ function! s:md_bold_unwrap() abort
   call s:unwrap_wrappers([s:MD_EMPHASIS_BOLD])
 endfunction
 
-nnoremap <buffer> <Leader>mbu :<C-u>call <SID>md_bold_unwrap()<CR>
+nnoremap <silent> <Plug>(mda-bold-unwrap) :<C-u>call <SID>md_bold_unwrap()<CR>
 
 " feat: italic text wrapping (normal/visual mode) {{{3
 " constants {{{4
@@ -2212,14 +2315,14 @@ function! s:md_italic_wrap_in_normal_mode(type) abort
   call s:wrap_text_in_normal_mode(a:type, s:MD_EMPHASIS_ITALIC)
 endfunction
 
-nnoremap <buffer> <Leader>miw :<C-u>set operatorfunc=<SID>md_italic_wrap_in_normal_mode<CR>g@
+nnoremap <silent> <Plug>(mda-italic-wrap) :<C-u>set operatorfunc=<SID>md_italic_wrap_in_normal_mode<CR>g@
 
 " s:md_italic_wrap_in_visual_mode() {{{4
 function! s:md_italic_wrap_in_visual_mode() abort
   call s:wrap_text_in_visual_mode(s:MD_EMPHASIS_ITALIC)
 endfunction
 
-xnoremap <buffer> <Leader>miw :<C-u>call <SID>md_italic_wrap_in_visual_mode()<CR>
+xnoremap <silent> <Plug>(mda-italic-wrap) :<C-u>call <SID>md_italic_wrap_in_visual_mode()<CR>
 
 " feat: italic text unwrapping (normal mode) {{{3
 " s:md_italic_unwrap() {{{4
@@ -2227,7 +2330,7 @@ function! s:md_italic_unwrap() abort
   call s:unwrap_wrappers([s:MD_EMPHASIS_ITALIC])
 endfunction
 
-nnoremap <buffer> <Leader>miu :<C-u>call <SID>md_italic_unwrap()<CR>
+nnoremap <silent> <Plug>(mda-italic-unwrap) :<C-u>call <SID>md_italic_unwrap()<CR>
 
 " feat: nearest Markdown wrapper unwrapping (normal mode) {{{3
 " constants {{{4
@@ -2242,7 +2345,7 @@ function! s:md_wrapper_unwrap() abort
   call s:unwrap_wrappers(s:MD_UNWRAP_WRAPPERS)
 endfunction
 
-nnoremap <buffer> <Leader>mwu :<C-u>call <SID>md_wrapper_unwrap()<CR>
+nnoremap <silent> <Plug>(mda-wrapper-unwrap) :<C-u>call <SID>md_wrapper_unwrap()<CR>
 
 " 6.6 Links {{{2
 " feat: link insertion (clipboard, without title, before cursor) (normal mode) {{{3
@@ -2260,7 +2363,7 @@ function! s:md_link_insert(source, title_option, cursor_position) abort
   call s:insert_link_from_source(a:source, l:with_title, l:after_cursor)
 endfunction
 
-nnoremap <buffer> <Leader>mai :<C-u>call <SID>md_link_insert('clipboard', 'without_title', 'before_cursor')<CR>
+nnoremap <silent> <Plug>(mda-link-clip-no-title-before) :<C-u>call <SID>md_link_insert('clipboard', 'without_title', 'before_cursor')<CR>
 
 " s:insert_link_from_source() {{{4
 function! s:insert_link_from_source(source, with_title, after_cursor) abort
@@ -2365,31 +2468,31 @@ endfunction
 
 " feat: link insertion (clipboard, without title, after cursor) (normal mode) {{{3
 " mappings {{{4
-nnoremap <buffer> <Leader>maa :<C-u>call <SID>md_link_insert('clipboard', 'without_title', 'after_cursor')<CR>
+nnoremap <silent> <Plug>(mda-link-clip-no-title-after) :<C-u>call <SID>md_link_insert('clipboard', 'without_title', 'after_cursor')<CR>
 
 " feat: link insertion (clipboard, with title, before cursor) (normal mode) {{{3
 " mappings {{{4
-nnoremap <buffer> <Leader>maI :<C-u>call <SID>md_link_insert('clipboard', 'with_title', 'before_cursor')<CR>
+nnoremap <silent> <Plug>(mda-link-clip-title-before) :<C-u>call <SID>md_link_insert('clipboard', 'with_title', 'before_cursor')<CR>
 
 " feat: link insertion (clipboard, with title, after cursor) (normal mode) {{{3
 " mappings {{{4
-nnoremap <buffer> <Leader>maA :<C-u>call <SID>md_link_insert('clipboard', 'with_title', 'after_cursor')<CR>
+nnoremap <silent> <Plug>(mda-link-clip-title-after) :<C-u>call <SID>md_link_insert('clipboard', 'with_title', 'after_cursor')<CR>
 
 " feat: link insertion (register, without title, before cursor) (normal mode) {{{3
 " mappings {{{4
-nnoremap <buffer> <Leader>mapp :<C-u>call <SID>md_link_insert('register', 'without_title', 'before_cursor')<CR>
+nnoremap <silent> <Plug>(mda-link-reg-no-title-before) :<C-u>call <SID>md_link_insert('register', 'without_title', 'before_cursor')<CR>
 
 " feat: link insertion (register, without title, after cursor) (normal mode) {{{3
 " mappings {{{4
-nnoremap <buffer> <Leader>maPP :<C-u>call <SID>md_link_insert('register', 'without_title', 'after_cursor')<CR>
+nnoremap <silent> <Plug>(mda-link-reg-no-title-after) :<C-u>call <SID>md_link_insert('register', 'without_title', 'after_cursor')<CR>
 
 " feat: link insertion (register, with title, before cursor) (normal mode) {{{3
 " mappings {{{4
-nnoremap <buffer> <Leader>map :<C-u>call <SID>md_link_insert('register', 'with_title', 'before_cursor')<CR>
+nnoremap <silent> <Plug>(mda-link-reg-title-before) :<C-u>call <SID>md_link_insert('register', 'with_title', 'before_cursor')<CR>
 
 " feat: link insertion (register, with title, after cursor) (normal mode) {{{3
 " mappings {{{4
-nnoremap <buffer> <Leader>maP :<C-u>call <SID>md_link_insert('register', 'with_title', 'after_cursor')<CR>
+nnoremap <silent> <Plug>(mda-link-reg-title-after) :<C-u>call <SID>md_link_insert('register', 'with_title', 'after_cursor')<CR>
 
 " feat: link replacement of URL under cursor (without title) (normal mode) {{{3
 " s:md_link_replace_url_under_cursor() {{{4
@@ -2398,7 +2501,7 @@ function! s:md_link_replace_url_under_cursor(title_option) abort
   call s:replace_url_with_link_under_cursor(l:with_title)
 endfunction
 
-nnoremap <buffer> <Leader>mar :<C-u>call <SID>md_link_replace_url_under_cursor('without_title')<CR>
+nnoremap <silent> <Plug>(mda-link-replace-no-title) :<C-u>call <SID>md_link_replace_url_under_cursor('without_title')<CR>
 
 " s:replace_url_with_link_under_cursor() {{{4
 function! s:replace_url_with_link_under_cursor(with_title) abort
@@ -2451,15 +2554,16 @@ endfunction
 
 " feat: link replacement of URL under cursor (with title) (normal mode) {{{3
 " mappings {{{4
-nnoremap <buffer> <Leader>maR :<C-u>call <SID>md_link_replace_url_under_cursor('with_title')<CR>
+nnoremap <silent> <Plug>(mda-link-replace-title) :<C-u>call <SID>md_link_replace_url_under_cursor('with_title')<CR>
 
 " feat: link replacement of selected URL (without title) (visual mode) {{{3
+" s:md_link_replace_selected_url() {{{4
 function! s:md_link_replace_selected_url(title_option) abort
   let l:with_title = a:title_option ==# s:WITH_TITLE
   call s:replace_selected_url_with_link(l:with_title)
 endfunction
 
-xnoremap <buffer> <Leader>mar :<C-u>call <SID>md_link_replace_selected_url('without_title')<CR>
+xnoremap <silent> <Plug>(mda-link-replace-no-title) :<C-u>call <SID>md_link_replace_selected_url('without_title')<CR>
 
 " s:replace_selected_url_with_link() {{{4
 function! s:replace_selected_url_with_link(with_title) abort
@@ -2504,7 +2608,7 @@ endfunction
 
 " feat: link replacement of selected URL (with title) (visual mode) {{{3
 " mappings {{{4
-xnoremap <buffer> <Leader>maR :<C-u>call <SID>md_link_replace_selected_url('with_title')<CR>
+xnoremap <silent> <Plug>(mda-link-replace-title) :<C-u>call <SID>md_link_replace_selected_url('with_title')<CR>
 
 " feat: link text wrapping (normal mode) {{{3
 " s:md_link_wrap_link_text_in_normal_mode() {{{4
@@ -2512,7 +2616,7 @@ function! s:md_link_wrap_link_text_in_normal_mode(type) abort
   call s:wrap_link_text_in_normal_mode(a:type, 0)
 endfunction
 
-nnoremap <buffer> <Leader>maw :<C-u>set operatorfunc=<SID>md_link_wrap_link_text_in_normal_mode<CR>g@
+nnoremap <silent> <Plug>(mda-link-text-wrap) :<C-u>set operatorfunc=<SID>md_link_wrap_link_text_in_normal_mode<CR>g@
 
 " s:wrap_link_text_in_normal_mode() {{{4
 function! s:wrap_link_text_in_normal_mode(type, with_url) abort
@@ -2536,7 +2640,7 @@ function! s:md_link_wrap_link_text_in_visual_mode() abort
   call s:wrap_link_text_in_visual_mode(0)
 endfunction
 
-xnoremap <buffer> <Leader>maw :<C-u>call <SID>md_link_wrap_link_text_in_visual_mode()<CR>
+xnoremap <silent> <Plug>(mda-link-text-wrap) :<C-u>call <SID>md_link_wrap_link_text_in_visual_mode()<CR>
 
 " s:wrap_link_text_in_visual_mode() {{{4
 function! s:wrap_link_text_in_visual_mode(with_url) abort
@@ -2550,7 +2654,7 @@ function! s:md_link_wrap_link_text_with_url_in_normal_mode(type) abort
   call s:wrap_link_text_in_normal_mode(a:type, 1)
 endfunction
 
-nnoremap <buffer> <Leader>maW :<C-u>set operatorfunc=<SID>md_link_wrap_link_text_with_url_in_normal_mode<CR>g@
+nnoremap <silent> <Plug>(mda-link-text-wrap-url) :<C-u>set operatorfunc=<SID>md_link_wrap_link_text_with_url_in_normal_mode<CR>g@
 
 " feat: link text wrapping with URL (visual mode) {{{3
 " s:md_link_wrap_link_text_with_url_in_visual_mode() {{{4
@@ -2558,7 +2662,7 @@ function! s:md_link_wrap_link_text_with_url_in_visual_mode() abort
   call s:wrap_link_text_in_visual_mode(1)
 endfunction
 
-xnoremap <buffer> <Leader>maW :<C-u>call <SID>md_link_wrap_link_text_with_url_in_visual_mode()<CR>
+xnoremap <silent> <Plug>(mda-link-text-wrap-url) :<C-u>call <SID>md_link_wrap_link_text_with_url_in_visual_mode()<CR>
 
 " Utility functions {{{1
 " Definitions {{{2
