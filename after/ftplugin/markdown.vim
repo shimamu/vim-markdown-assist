@@ -1055,6 +1055,8 @@ xnoremap <silent> <Plug>(mda-bullet-insert-recursive) :<C-u>'<,'>call <SID>md_bu
 
 " s:insert_list_items() {{{4
 function! s:insert_list_items(start_lnum, end_lnum, marker, visual_mode, recursive) abort
+  let l:cursor_pos = getpos('.')
+  let l:new_cursor_col = -1
   let l:base_indent = -1
   let l:base_indent_str = ''
 
@@ -1116,8 +1118,22 @@ function! s:insert_list_items(start_lnum, end_lnum, marker, visual_mode, recursi
       let l:text = substitute(l:line, '^\s*', '', '')
     endif
 
-    call setline(l:lnum, l:indent . a:marker . l:text)
+    let l:new_line = l:indent . a:marker . l:text
+
+    let l:old_prefix_len = strlen(l:line) - strlen(l:text)
+    let l:new_prefix_len = strlen(l:indent . a:marker)
+
+    let l:new_cursor_col = a:visual_mode
+          \ ? s:to_col(l:new_prefix_len)
+          \ : l:new_prefix_len + l:cursor_pos[2] - l:old_prefix_len
+    let l:new_cursor_lnum = l:lnum
+
+    call setline(l:lnum, l:new_line)
   endfor
+
+  if 0 < l:new_cursor_col
+    call cursor(l:new_cursor_lnum, l:new_cursor_col)
+  endif
 endfunction
 
 " s:get_previous_list_item_indent() {{{4
