@@ -1226,6 +1226,8 @@ xnoremap <silent> <Plug>(mda-bullet-delete) :<C-u>'<,'>call <SID>md_bullet_list_
 
 " s:remove_bullet_list_markers() {{{4
 function! s:remove_bullet_list_markers(start_lnum, end_lnum) abort
+  let l:new_cursor_col = -1
+
   for l:lnum in range(a:start_lnum, a:end_lnum)
     let l:line = getline(l:lnum)
     let l:match = matchlist(l:line, '^\(\s*\)[-*+]\s\+')
@@ -1241,9 +1243,17 @@ function! s:remove_bullet_list_markers(start_lnum, end_lnum) abort
     endif
 
     let l:indent_str = l:match[1]
+    let l:new_line = l:indent_str . l:text
 
-    call setline(l:lnum, l:indent_str . l:text)
+    let l:new_cursor_col = s:to_col(strlen(l:indent_str))
+    let l:new_cursor_lnum = l:lnum
+
+    call setline(l:lnum, l:new_line)
   endfor
+
+  if 0 < l:new_cursor_col
+    call cursor(l:new_cursor_lnum, l:new_cursor_col)
+  endif
 endfunction
 
 " feat: ordered list items continuation {{{3
