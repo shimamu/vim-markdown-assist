@@ -1297,6 +1297,9 @@ xnoremap <silent> <Plug>(mda-ordered-insert-recursive) :<C-u>'<,'>call <SID>md_o
 
 " s:renumber_ordered_list_items() {{{4
 function! s:renumber_ordered_list_items(start_type, start_lnum, end_lnum) abort
+  let l:cursor_pos = getpos('.')
+  let l:new_cursor_col = -1
+
   let l:ordered_list_counters = {}
 
   for l:lnum in range(a:start_lnum, a:end_lnum)
@@ -1329,13 +1332,20 @@ function! s:renumber_ordered_list_items(start_type, start_lnum, end_lnum) abort
               \ : (0 < l:indent ? 1 : str2nr(l:number))
       endif
 
-      call setline(
-            \ l:lnum,
-            \ l:indent_str . l:ordered_list_counters[l:indent_key] . l:delimiter . ' ' .
-            \ strpart(l:line, strlen(l:list_marker))
-            \ )
+      let l:new_list_marker =
+            \ l:indent_str . l:ordered_list_counters[l:indent_key] . l:delimiter . ' '
+      let l:new_line = l:new_list_marker . strpart(l:line, strlen(l:list_marker))
+
+      let l:new_cursor_col = s:to_col(strlen(l:new_list_marker))
+      let l:new_cursor_lnum = l:lnum
+
+      call setline(l:lnum, l:new_line)
     endif
   endfor
+
+  if 0 < l:new_cursor_col
+    call cursor(l:new_cursor_lnum, l:new_cursor_col)
+  endif
 endfunction
 
 " feat: ordered list items formatting (normal/visual mode) {{{3
