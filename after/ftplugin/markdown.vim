@@ -2110,6 +2110,9 @@ xnoremap <silent> <Plug>(mda-task-unwrap) :<C-u>'<,'>call <SID>md_task_list_unwr
 
 " s:remove_task_list_markers() {{{4
 function! s:remove_task_list_markers(delete_bullet, start_lnum, end_lnum) abort
+  let l:cursor_pos = getpos('.')
+  let l:new_cursor_col = -1
+
   for l:lnum in range(a:start_lnum, a:end_lnum)
     let l:line = getline(l:lnum)
     let l:match = matchlist(
@@ -2124,8 +2127,19 @@ function! s:remove_task_list_markers(delete_bullet, start_lnum, end_lnum) abort
     let l:bullet = a:delete_bullet ? '' : l:match[2]
     let l:text = strpart(l:line, strlen(l:match[0]))
 
-    call setline(l:lnum, l:indent_str . l:bullet . l:text)
+    let l:new_prefix = l:indent_str . l:bullet
+
+    let l:new_cursor_col = a:start_lnum == a:end_lnum
+          \ ? l:cursor_pos[2] - strlen(l:match[0]) + strlen(l:new_prefix)
+          \ : s:to_col(strlen(l:new_prefix))
+    let l:new_cursor_lnum = l:lnum
+
+    call setline(l:lnum, l:new_prefix . l:text)
   endfor
+
+  if 0 < l:new_cursor_col
+    call cursor(l:new_cursor_lnum, l:new_cursor_col)
+  endif
 endfunction
 
 " feat: task list items deletion (normal/visual mode) {{{3
