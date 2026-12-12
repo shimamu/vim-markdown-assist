@@ -1422,6 +1422,9 @@ xnoremap <silent> <Plug>(mda-ordered-delete) :<C-u>'<,'>call <SID>md_ordered_lis
 
 " s:remove_ordered_list_markers() {{{4
 function! s:remove_ordered_list_markers(start_lnum, end_lnum) abort
+  let l:cursor_pos = getpos('.')
+  let l:new_cursor_col = -1
+
   for l:lnum in range(a:start_lnum, a:end_lnum)
     let l:line = getline(l:lnum)
     let l:match = matchlist(l:line, '^\(\s*\)\d\+[.)]\s\+')
@@ -1433,8 +1436,17 @@ function! s:remove_ordered_list_markers(start_lnum, end_lnum) abort
     let l:indent_str = l:match[1]
     let l:text = strpart(l:line, strlen(l:match[0]))
 
+    let l:new_cursor_col = a:start_lnum == a:end_lnum
+          \ ? l:cursor_pos[2] - strlen(l:match[0]) + strlen(l:indent_str)
+          \ : s:to_col(strlen(l:indent_str))
+    let l:new_cursor_lnum = l:lnum
+
     call setline(l:lnum, l:indent_str . l:text)
   endfor
+
+  if 0 < l:new_cursor_col
+    call cursor(l:new_cursor_lnum, l:new_cursor_col)
+  endif
 endfunction
 
 " feat: line wrapping {{{3
