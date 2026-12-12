@@ -1216,41 +1216,54 @@ function! s:update_indent_group_marker(indent_group_markers, indent, marker) abo
 endfunction
 
 " feat: bullet list items deletion (normal/visual mode) {{{3
+" constants {{{4
+let s:UNWRAP_PARTIAL = 0
+let s:UNWRAP_ALL = 1
+
 " s:md_bullet_list_delete_items() {{{4
 function! s:md_bullet_list_delete_items() range abort
-  call s:remove_bullet_list_markers(a:firstline, a:lastline)
+  call s:unwrap_list_markers('bullet', s:UNWRAP_ALL, a:firstline, a:lastline)
 endfunction
 
 nnoremap <silent> <Plug>(mda-bullet-delete) :<C-u>call <SID>md_bullet_list_delete_items()<CR>
 xnoremap <silent> <Plug>(mda-bullet-delete) :<C-u>'<,'>call <SID>md_bullet_list_delete_items()<CR>
 
-" s:remove_bullet_list_markers() {{{4
-function! s:remove_bullet_list_markers(start_lnum, end_lnum) abort
+" s:unwrap_list_markers() {{{4
+function! s:unwrap_list_markers(list_type, unwrap_all, start_lnum, end_lnum) abort
+  let l:patterns = {
+        \ 'bullet': '^\(\s*\)[-*+]\s\+',
+        \ 'ordered': '^\(\s*\)\d\+[.)]\s\+',
+        \ 'task': '^\(\s*\)\([-*+]\s\+\)\(\[[ xX]\]\s\+\)',
+        \ }
+
   let l:cursor_pos = getpos('.')
   let l:new_cursor_col = -1
 
   for l:lnum in range(a:start_lnum, a:end_lnum)
     let l:line = getline(l:lnum)
-    let l:match = matchlist(l:line, '^\(\s*\)[-*+]\s\+')
+    let l:match = matchlist(l:line, l:patterns[a:list_type])
 
     if empty(l:match)
       continue
     endif
 
+    let l:indent_str = l:match[1]
+    let l:prefix = l:indent_str
     let l:text = strpart(l:line, strlen(l:match[0]))
 
-    if l:text =~# '^\[[ xX]\]\%([ \t]\|$\)'
+    if a:list_type ==# 'task' && !a:unwrap_all
+      let l:prefix .= l:match[2]
+    elseif a:list_type ==# 'bullet'
+          \ && l:text =~# '^\[[ xX]\]\%([ \t]\|$\)'
       continue
     endif
 
-    let l:indent_str = l:match[1]
-
     let l:new_cursor_col = a:start_lnum == a:end_lnum
-          \ ? l:cursor_pos[2] - strlen(l:match[0]) + strlen(l:indent_str)
-          \ : s:to_col(strlen(l:indent_str))
+          \ ? l:cursor_pos[2] - strlen(l:match[0]) + strlen(l:prefix)
+          \ : s:to_col(strlen(l:prefix))
     let l:new_cursor_lnum = l:lnum
 
-    call setline(l:lnum, l:indent_str . l:text)
+    call setline(l:lnum, l:prefix . l:text)
   endfor
 
   if 0 < l:new_cursor_col
@@ -1414,40 +1427,11 @@ xnoremap <silent> <Plug>(mda-ordered-renumber-one) :<C-u>'<,'>call <SID>md_order
 " feat: ordered list items deletion (normal/visual mode) {{{3
 " s:md_ordered_list_delete_items() {{{4
 function! s:md_ordered_list_delete_items() range abort
-  call s:remove_ordered_list_markers(a:firstline, a:lastline)
+  call s:unwrap_list_markers('ordered', s:UNWRAP_ALL, a:firstline, a:lastline)
 endfunction
 
 nnoremap <silent> <Plug>(mda-ordered-delete) :<C-u>call <SID>md_ordered_list_delete_items()<CR>
 xnoremap <silent> <Plug>(mda-ordered-delete) :<C-u>'<,'>call <SID>md_ordered_list_delete_items()<CR>
-
-" s:remove_ordered_list_markers() {{{4
-function! s:remove_ordered_list_markers(start_lnum, end_lnum) abort
-  let l:cursor_pos = getpos('.')
-  let l:new_cursor_col = -1
-
-  for l:lnum in range(a:start_lnum, a:end_lnum)
-    let l:line = getline(l:lnum)
-    let l:match = matchlist(l:line, '^\(\s*\)\d\+[.)]\s\+')
-
-    if empty(l:match)
-      continue
-    endif
-
-    let l:indent_str = l:match[1]
-    let l:text = strpart(l:line, strlen(l:match[0]))
-
-    let l:new_cursor_col = a:start_lnum == a:end_lnum
-          \ ? l:cursor_pos[2] - strlen(l:match[0]) + strlen(l:indent_str)
-          \ : s:to_col(strlen(l:indent_str))
-    let l:new_cursor_lnum = l:lnum
-
-    call setline(l:lnum, l:indent_str . l:text)
-  endfor
-
-  if 0 < l:new_cursor_col
-    call cursor(l:new_cursor_lnum, l:new_cursor_col)
-  endif
-endfunction
 
 " feat: line wrapping {{{3
 " s:md_format_line_wrapping() {{{4
@@ -2120,50 +2104,16 @@ nnoremap <silent> <Plug>(mda-task-sort-recursive) :<C-u>call <SID>md_task_list_s
 " feat: task list items unwrapping (normal/visual mode) {{{3
 " s:md_task_list_unwrap_items() {{{4
 function! s:md_task_list_unwrap_items() range abort
-  call s:remove_task_list_markers(0, a:firstline, a:lastline)
+  call s:unwrap_list_markers('task', s:UNWRAP_PARTIAL, a:firstline, a:lastline)
 endfunction
 
 nnoremap <silent> <Plug>(mda-task-unwrap) :<C-u>call <SID>md_task_list_unwrap_items()<CR>
 xnoremap <silent> <Plug>(mda-task-unwrap) :<C-u>'<,'>call <SID>md_task_list_unwrap_items()<CR>
 
-" s:remove_task_list_markers() {{{4
-function! s:remove_task_list_markers(delete_bullet, start_lnum, end_lnum) abort
-  let l:cursor_pos = getpos('.')
-  let l:new_cursor_col = -1
-
-  for l:lnum in range(a:start_lnum, a:end_lnum)
-    let l:line = getline(l:lnum)
-    let l:match = matchlist(
-          \ l:line,
-          \ '^\(\s*\)\([-*+]\s\+\)\(\[[ xX]\]\s\+\)')
-
-    if empty(l:match)
-      continue
-    endif
-
-    let l:indent_str = l:match[1]
-    let l:bullet = a:delete_bullet ? '' : l:match[2]
-    let l:text = strpart(l:line, strlen(l:match[0]))
-
-    let l:new_prefix = l:indent_str . l:bullet
-
-    let l:new_cursor_col = a:start_lnum == a:end_lnum
-          \ ? l:cursor_pos[2] - strlen(l:match[0]) + strlen(l:new_prefix)
-          \ : s:to_col(strlen(l:new_prefix))
-    let l:new_cursor_lnum = l:lnum
-
-    call setline(l:lnum, l:new_prefix . l:text)
-  endfor
-
-  if 0 < l:new_cursor_col
-    call cursor(l:new_cursor_lnum, l:new_cursor_col)
-  endif
-endfunction
-
 " feat: task list items deletion (normal/visual mode) {{{3
 " s:md_task_list_delete_items() {{{4
 function! s:md_task_list_delete_items() range abort
-  call s:remove_task_list_markers(1, a:firstline, a:lastline)
+  call s:unwrap_list_markers('task', s:UNWRAP_ALL, a:firstline, a:lastline)
 endfunction
 
 nnoremap <silent> <Plug>(mda-task-delete) :<C-u>call <SID>md_task_list_delete_items()<CR>
