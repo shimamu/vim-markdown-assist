@@ -1226,6 +1226,7 @@ xnoremap <silent> <Plug>(mda-bullet-delete) :<C-u>'<,'>call <SID>md_bullet_list_
 
 " s:remove_bullet_list_markers() {{{4
 function! s:remove_bullet_list_markers(start_lnum, end_lnum) abort
+  let l:cursor_pos = getpos('.')
   let l:new_cursor_col = -1
 
   for l:lnum in range(a:start_lnum, a:end_lnum)
@@ -1243,12 +1244,13 @@ function! s:remove_bullet_list_markers(start_lnum, end_lnum) abort
     endif
 
     let l:indent_str = l:match[1]
-    let l:new_line = l:indent_str . l:text
 
-    let l:new_cursor_col = s:to_col(strlen(l:indent_str))
+    let l:new_cursor_col = a:start_lnum == a:end_lnum
+            \ ? l:cursor_pos[2] - strlen(l:match[0]) + strlen(l:indent_str)
+            \ : s:to_col(strlen(l:indent_str))
     let l:new_cursor_lnum = l:lnum
 
-    call setline(l:lnum, l:new_line)
+    call setline(l:lnum, l:indent_str . l:text)
   endfor
 
   if 0 < l:new_cursor_col
