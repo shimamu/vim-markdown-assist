@@ -52,6 +52,9 @@ if get(g:, 'markdown_assist_enable_default_mappings', 1)
   xmap <buffer> [mda]lF <Plug>(mda-bullet-format-dash)
   nmap <buffer> [mda]ld <Plug>(mda-bullet-delete)
   xmap <buffer> [mda]ld <Plug>(mda-bullet-delete)
+  " Unwrap is currently an alias for delete.
+  nmap <buffer> [mda]lu <Plug>(mda-bullet-delete)
+  xmap <buffer> [mda]lu <Plug>(mda-bullet-delete)
 
   imap <buffer> <CR> <Plug>(mda-list-continue-prev)
   nmap <buffer> o <Plug>(mda-list-continue-prev)
@@ -67,6 +70,9 @@ if get(g:, 'markdown_assist_enable_default_mappings', 1)
   xmap <buffer> [mda]oN <Plug>(mda-ordered-renumber-one)
   nmap <buffer> [mda]od <Plug>(mda-ordered-delete)
   xmap <buffer> [mda]od <Plug>(mda-ordered-delete)
+  " Unwrap is currently an alias for delete.
+  nmap <buffer> [mda]ou <Plug>(mda-ordered-delete)
+  xmap <buffer> [mda]ou <Plug>(mda-ordered-delete)
 
   nmap <buffer> [mda]ki <Plug>(mda-task-insert)
   xmap <buffer> [mda]ki <Plug>(mda-task-insert)
