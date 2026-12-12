@@ -1804,14 +1804,24 @@ endfunction
 " feat: task list items state toggling (normal/visual mode) {{{3
 " s:md_task_list_toggle_items_state() {{{4
 function! s:md_task_list_toggle_items_state() range abort
+  let l:new_cursor_lnum = -1
+
   for l:lnum in range(a:firstline, a:lastline)
     let l:line = getline(l:lnum)
     let l:mark = l:line =~# '^\s*[-*+]\s\+\[ \]' ? 'x' : ' '
 
-    call setline(
-          \ l:lnum,
-          \ s:set_task_list_item_state(l:line, l:mark))
+    let l:new_line = s:set_task_list_item_state(l:line, l:mark)
+
+    if match(l:new_line, '^\s*[-*+]\s\+\[[ xX]\]\s\+') == 0
+      let l:new_cursor_lnum = l:lnum
+    endif
+
+    call setline(l:lnum, l:new_line)
   endfor
+
+  if 0 < l:new_cursor_lnum && a:firstline != a:lastline
+    call cursor(l:new_cursor_lnum, 1)
+  endif
 endfunction
 
 nnoremap <Plug>(mda-task-toggle) :<C-u>call <SID>md_task_list_toggle_items_state()<CR>
