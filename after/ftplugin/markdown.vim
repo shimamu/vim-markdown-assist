@@ -1230,7 +1230,7 @@ xnoremap <silent> <Plug>(mda-bullet-delete) :<C-u>'<,'>call <SID>md_bullet_list_
 
 " s:unwrap_list_markers() {{{4
 function! s:unwrap_list_markers(list_type, unwrap_all, start_lnum, end_lnum) abort
-  let l:patterns = {
+  let l:marker_patterns = {
         \ 'bullet': '^\(\s*\)[-*+]\s\+',
         \ 'ordered': '^\(\s*\)\d\+[.)]\s\+',
         \ 'task': '^\(\s*\)\([-*+]\s\+\)\(\[[ xX]\]\s\+\)',
@@ -1241,7 +1241,7 @@ function! s:unwrap_list_markers(list_type, unwrap_all, start_lnum, end_lnum) abo
 
   for l:lnum in range(a:start_lnum, a:end_lnum)
     let l:line = getline(l:lnum)
-    let l:match = matchlist(l:line, l:patterns[a:list_type])
+    let l:match = matchlist(l:line, l:marker_patterns[a:list_type])
 
     if empty(l:match)
       continue
@@ -1251,11 +1251,13 @@ function! s:unwrap_list_markers(list_type, unwrap_all, start_lnum, end_lnum) abo
     let l:prefix = l:indent_str
     let l:text = strpart(l:line, strlen(l:match[0]))
 
-    if a:list_type ==# 'task' && !a:unwrap_all
-      let l:prefix .= l:match[2]
-    elseif a:list_type ==# 'bullet'
+    if a:list_type ==# 'bullet'
           \ && l:text =~# '^\[[ xX]\]\%([ \t]\|$\)'
       continue
+    endif
+
+    if a:list_type ==# 'task' && !a:unwrap_all
+      let l:prefix .= l:match[2]
     endif
 
     let l:new_cursor_col = a:start_lnum == a:end_lnum
