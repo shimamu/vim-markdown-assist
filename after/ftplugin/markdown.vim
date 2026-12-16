@@ -381,35 +381,38 @@ endfunction
 function! s:format_table()
   let l:lnum = line('.')
   let l:line = getline(l:lnum)
-  let l:cursor_idx = s:prev(col('.'))
-  let l:is_pipe = strpart(l:line, l:cursor_idx, 1) ==# '|'
+  let l:cursor_col = col('.')
+  let l:is_pipe = strpart(l:line, s:to_idx(l:cursor_col), 1) ==# '|'
 
   " Determine the current cell.
-  let l:left_pipe = strridx(strpart(l:line, 0, l:cursor_idx), '|')
+  let l:left_pipe_col = s:to_col(
+        \ strridx(strpart(l:line, 0, l:cursor_col), '|'))
 
-  if l:left_pipe < 0
-    let l:left_pipe = stridx(l:line, '|')
+  if l:left_pipe_col == 0
+    let l:left_pipe_col = s:to_col(stridx(l:line, '|'))
   endif
 
   let l:cell_idx = 0
-  let l:pipe_pos = stridx(l:line, '|')
+  let l:pipe_col = s:to_col(stridx(l:line, '|'))
 
-  while l:pipe_pos >= 0 && l:pipe_pos < l:left_pipe
+  while l:pipe_col > 0 && l:pipe_col < l:left_pipe_col
     let l:cell_idx += 1
-    let l:pipe_pos = stridx(l:line, '|', l:pipe_pos + 1)
+    let l:pipe_col = s:to_col(
+          \ stridx(l:line, '|', s:to_idx(s:next(l:pipe_col))))
   endwhile
 
   " Save the cursor position within the current cell.
-  let l:right_pipe = stridx(l:line, '|', l:left_pipe + 1)
+  let l:right_pipe_col = s:to_col(
+        \ stridx(l:line, '|', s:to_idx(s:next(l:left_pipe_col))))
 
-  if l:right_pipe < 0
-    let l:right_pipe = strlen(l:line)
+  if l:right_pipe_col == 0
+    let l:right_pipe_col = s:next(strlen(l:line))
   endif
 
   let l:cell = strpart(
         \ l:line,
-        \ l:left_pipe + 1,
-        \ l:right_pipe - l:left_pipe - 1,
+        \ s:to_idx(s:next(l:left_pipe_col)),
+        \ s:count_between(l:left_pipe_col, l:right_pipe_col),
         \ )
 
   let l:leading_len = strlen(matchstr(l:cell, '^\s*'))
@@ -419,7 +422,7 @@ function! s:format_table()
         \ strlen(l:cell) - l:leading_len - l:trailing_len,
         \ ])
 
-  let l:cell_offset = l:cursor_idx - l:left_pipe - 1
+  let l:cell_offset = l:cursor_col - s:next(l:left_pipe_col)
 
   if l:content_len == 0
     let l:cursor_type = 'trailing'
@@ -433,6 +436,18 @@ function! s:format_table()
     let l:cursor_type = 'trailing'
     let l:cursor_offset = l:cell_offset
           \ - l:leading_len - l:content_len
+  endif
+
+  " Save the pipe index when the cursor is on a pipe.
+  if l:is_pipe
+    let l:pipe_idx = 0
+    let l:pipe_col = s:to_col(stridx(l:line, '|'))
+
+    while 0 < l:pipe_col && l:pipe_col < l:cursor_col
+      let l:pipe_idx += 1
+      let l:pipe_col = s:to_col(
+            \ stridx(l:line, '|', s:to_idx(s:next(l:pipe_col))))
+    endwhile
   endif
 
   let [l:start_lnum, l:end_lnum] = s:get_table_range(l:lnum)
@@ -522,28 +537,24 @@ function! s:format_table()
   " Restore the cursor position within the formatted cell.
   let l:formatted_line = l:formatted[l:lnum - l:start_lnum]
 
-  let l:target_left_pipe = stridx(l:formatted_line, '|')
+  let l:target_left_pipe_col = s:to_col(stridx(l:formatted_line, '|'))
 
   let l:i = 0
   while l:i < l:cell_idx
-    let l:target_left_pipe = stridx(
-          \ l:formatted_line,
-          \ '|',
-          \ l:target_left_pipe + 1,
-          \ )
+    let l:target_left_pipe_col = s:to_col(
+          \ stridx(l:formatted_line, '|',
+          \ s:to_idx(s:next(l:target_left_pipe_col))))
     let l:i += 1
   endwhile
 
-  let l:target_right_pipe = stridx(
-        \ l:formatted_line,
-        \ '|',
-        \ l:target_left_pipe + 1,
-        \ )
+  let l:target_right_pipe_col = s:to_col(
+        \ stridx(l:formatted_line, '|',
+        \ s:to_idx(s:next(l:target_left_pipe_col))))
 
   let l:target_cell = strpart(
         \ l:formatted_line,
-        \ l:target_left_pipe + 1,
-        \ l:target_right_pipe - l:target_left_pipe - 1,
+        \ s:to_idx(s:next(l:target_left_pipe_col)),
+        \ s:count_between(l:target_left_pipe_col, l:target_right_pipe_col),
         \ )
 
   let l:target_leading_len = strlen(matchstr(l:target_cell, '^\s*'))
@@ -555,22 +566,30 @@ function! s:format_table()
     let l:target_offset = l:target_leading_len
   elseif l:cursor_type ==# 'content'
     let l:target_offset = l:target_leading_len
-          \ + min([l:cursor_offset, max([0, l:target_content_len - 1])])
+          \ + min([l:cursor_offset, max([0, s:to_idx(l:target_content_len)])])
   else
     if l:target_trailing_len >= 2
       let l:target_offset = l:target_leading_len
             \ + l:target_content_len
-            \ + min([l:cursor_offset, l:target_trailing_len - 2])
+            \ + min([l:cursor_offset, s:prev(s:to_idx(l:target_trailing_len))])
     else
       let l:target_offset = l:target_leading_len
-            \ + max([0, l:target_content_len - 1])
+            \ + max([0, s:to_idx(l:target_content_len)])
     endif
   endif
 
   if l:is_pipe
-    let l:target_col = l:target_right_pipe + 1
+    let l:target_col = s:to_col(stridx(l:formatted_line, '|'))
+    let l:i = 0
+
+    while l:i < l:pipe_idx
+      let l:target_col = s:to_col(
+            \ stridx(l:formatted_line, '|',
+            \ s:to_idx(s:next(l:target_col))))
+      let l:i += 1
+    endwhile
   else
-    let l:target_col = l:target_left_pipe + 2 + l:target_offset
+    let l:target_col = s:next(l:target_left_pipe_col) + l:target_offset
   endif
 
   call setline(l:start_lnum, l:formatted)
@@ -2859,6 +2878,12 @@ endfunction
 " s:next() {{{4
 function! s:next(number) abort
   return a:number + 1
+endfunction
+
+" Range operations {{{3
+" s:count_between() {{{4
+function! s:count_between(start, end)
+  return a:end - a:start - 1
 endfunction
 
 " Position {{{2
