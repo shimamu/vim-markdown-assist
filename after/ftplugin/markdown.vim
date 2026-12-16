@@ -380,6 +380,60 @@ endfunction
 "s:format_table() {{{4
 function! s:format_table()
   let l:lnum = line('.')
+  let l:line = getline(l:lnum)
+  let l:cursor_idx = s:prev(col('.'))
+  let l:is_pipe = strpart(l:line, l:cursor_idx, 1) ==# '|'
+
+  " Determine the current cell.
+  let l:left_pipe = strridx(strpart(l:line, 0, l:cursor_idx), '|')
+
+  if l:left_pipe < 0
+    let l:left_pipe = stridx(l:line, '|')
+  endif
+
+  let l:cell_idx = 0
+  let l:pipe_pos = stridx(l:line, '|')
+
+  while l:pipe_pos >= 0 && l:pipe_pos < l:left_pipe
+    let l:cell_idx += 1
+    let l:pipe_pos = stridx(l:line, '|', l:pipe_pos + 1)
+  endwhile
+
+  " Save the cursor position within the current cell.
+  let l:right_pipe = stridx(l:line, '|', l:left_pipe + 1)
+
+  if l:right_pipe < 0
+    let l:right_pipe = strlen(l:line)
+  endif
+
+  let l:cell = strpart(
+        \ l:line,
+        \ l:left_pipe + 1,
+        \ l:right_pipe - l:left_pipe - 1,
+        \ )
+
+  let l:leading_len = strlen(matchstr(l:cell, '^\s*'))
+  let l:trailing_len = strlen(matchstr(l:cell, '\s*$'))
+  let l:content_len = max([
+        \ 0,
+        \ strlen(l:cell) - l:leading_len - l:trailing_len,
+        \ ])
+
+  let l:cell_offset = l:cursor_idx - l:left_pipe - 1
+
+  if l:content_len == 0
+    let l:cursor_type = 'trailing'
+    let l:cursor_offset = l:cell_offset
+  elseif l:cell_offset < l:leading_len
+    let l:cursor_type = 'leading'
+  elseif l:cell_offset < l:leading_len + l:content_len
+    let l:cursor_type = 'content'
+    let l:cursor_offset = l:cell_offset - l:leading_len
+  else
+    let l:cursor_type = 'trailing'
+    let l:cursor_offset = l:cell_offset
+          \ - l:leading_len - l:content_len
+  endif
 
   let [l:start_lnum, l:end_lnum] = s:get_table_range(l:lnum)
 
@@ -465,8 +519,62 @@ function! s:format_table()
     call add(l:formatted, s:build_table_row(l:cells))
   endfor
 
+  " Restore the cursor position within the formatted cell.
+  let l:formatted_line = l:formatted[l:lnum - l:start_lnum]
+
+  let l:target_left_pipe = stridx(l:formatted_line, '|')
+
+  let l:i = 0
+  while l:i < l:cell_idx
+    let l:target_left_pipe = stridx(
+          \ l:formatted_line,
+          \ '|',
+          \ l:target_left_pipe + 1,
+          \ )
+    let l:i += 1
+  endwhile
+
+  let l:target_right_pipe = stridx(
+        \ l:formatted_line,
+        \ '|',
+        \ l:target_left_pipe + 1,
+        \ )
+
+  let l:target_cell = strpart(
+        \ l:formatted_line,
+        \ l:target_left_pipe + 1,
+        \ l:target_right_pipe - l:target_left_pipe - 1,
+        \ )
+
+  let l:target_leading_len = strlen(matchstr(l:target_cell, '^\s*'))
+  let l:target_trailing_len = strlen(matchstr(l:target_cell, '\s*$'))
+  let l:target_content_len = strlen(l:target_cell)
+        \ - l:target_leading_len - l:target_trailing_len
+
+  if l:cursor_type ==# 'leading'
+    let l:target_offset = l:target_leading_len
+  elseif l:cursor_type ==# 'content'
+    let l:target_offset = l:target_leading_len
+          \ + min([l:cursor_offset, max([0, l:target_content_len - 1])])
+  else
+    if l:target_trailing_len >= 2
+      let l:target_offset = l:target_leading_len
+            \ + l:target_content_len
+            \ + min([l:cursor_offset, l:target_trailing_len - 2])
+    else
+      let l:target_offset = l:target_leading_len
+            \ + max([0, l:target_content_len - 1])
+    endif
+  endif
+
+  if l:is_pipe
+    let l:target_col = l:target_right_pipe + 1
+  else
+    let l:target_col = l:target_left_pipe + 2 + l:target_offset
+  endif
+
   call setline(l:start_lnum, l:formatted)
-  call cursor(l:lnum, 1)
+  call cursor(l:lnum, l:target_col)
 endfunction
 
 "s:parse_table_row() {{{4
