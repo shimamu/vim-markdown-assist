@@ -31,8 +31,8 @@ if get(g:, 'markdown_assist_enable_default_mappings', 1)
   nmap <buffer> [mda]tal <Plug>(mda-table-add-column-right)
   nmap <buffer> [mda]tmh <Plug>(mda-table-move-column-left)
   nmap <buffer> [mda]tml <Plug>(mda-table-move-column-right)
-  nmap <buffer> <S-Tab> <Plug>(mda-table-move-cell-left)
-  nmap <buffer> <Tab> <Plug>(mda-table-move-cell-right)
+  nmap <buffer> <S-Tab> <Plug>(mda-table-move-cursor-left)
+  nmap <buffer> <Tab> <Plug>(mda-table-move-cursor-right)
   nmap <buffer> [mda]td <Plug>(mda-table-delete-column)
 
   nmap <buffer> [mda]qi <Plug>(mda-quote-insert)
@@ -683,8 +683,8 @@ function! s:md_table_move_cell_cursor(side) abort
   return s:move_table_cell_cursor(l:direction)
 endfunction
 
-nnoremap <expr> <Plug>(mda-table-move-cell-left) <SID>md_table_move_cell_cursor('left')
-nnoremap <expr> <Plug>(mda-table-move-cell-right) <SID>md_table_move_cell_cursor('right')
+nnoremap <expr> <Plug>(mda-table-move-cursor-left) <SID>md_table_move_cell_cursor('left')
+nnoremap <expr> <Plug>(mda-table-move-cursor-right) <SID>md_table_move_cell_cursor('right')
 
 " s:move_cursor_table_cell() {{{4
 function! s:move_table_cell_cursor(direction) abort
@@ -718,11 +718,6 @@ function! s:get_adjacent_table_cell_position(lnum, col, direction) abort
   for l:lnum in range(l:start_lnum, l:end_lnum)
     let l:text = getline(l:lnum)
     let l:cells = s:parse_table_row(l:text)
-
-    if s:is_separator_row(l:cells)
-      continue
-    endif
-
     let l:boundary_cols = []
     let l:boundary_col = 0
 
@@ -744,6 +739,7 @@ function! s:get_adjacent_table_cell_position(lnum, col, direction) abort
     call add(l:table_row_infos, {
           \ 'lnum': l:lnum,
           \ 'boundary_cols': l:boundary_cols,
+          \ 'is_separator': s:is_separator_row(l:cells),
           \ })
   endfor
 
@@ -761,67 +757,46 @@ function! s:get_adjacent_table_cell_position(lnum, col, direction) abort
     endif
   endfor
 
-  let l:target_row_idx = l:current_row_idx
-
-  " Move from a separator row to the adjacent data row.
   if l:current_row_idx < 0
-    if a:direction ==# s:TO_LEFT
-      for l:i in range(len(l:table_row_infos))
-        if a:lnum < l:table_row_infos[l:i].lnum
-          let l:target_row_idx = l:i
-          break
-        endif
-      endfor
+    return []
+  endif
 
-      let l:target_cell_idx = 0
-    else
-      for l:i in reverse(range(len(l:table_row_infos)))
-        if l:table_row_infos[l:i].lnum < a:lnum
-          let l:target_row_idx = l:i
-          break
-        endif
-      endfor
+  " Find the current cell.
+  let l:boundary_cols =
+        \ l:table_row_infos[l:current_row_idx].boundary_cols
+  let l:cell_count = len(l:boundary_cols) - 1
+  let l:current_cell_idx = s:to_idx(l:cell_count)
 
-      if 0 <= l:target_row_idx
-        let l:target_cell_idx = s:get_last_cell_idx(l:table_row_infos[l:target_row_idx])
-      endif
+  for l:i in range(l:cell_count)
+    if a:col <= l:boundary_cols[s:next(l:i)]
+      let l:current_cell_idx = l:i
+      break
     endif
+  endfor
+
+  " Move to the adjacent cell or row.
+  let l:target_row_idx = l:current_row_idx
+  let l:target_cell_idx = l:current_cell_idx + a:direction
+
+  if l:target_cell_idx < 0 || l:cell_count <= l:target_cell_idx
+    let l:target_row_idx += a:direction
+
+    " Skip alignment rows when moving between data rows.
+    while 0 <= l:target_row_idx
+          \ && l:target_row_idx < len(l:table_row_infos)
+          \ && l:table_row_infos[l:target_row_idx].is_separator
+      let l:target_row_idx += a:direction
+    endwhile
 
     if l:target_row_idx < 0
+          \ || len(l:table_row_infos) <= l:target_row_idx
       return []
     endif
-  else
-    " Find the current cell.
-    let l:boundary_cols =
-          \ l:table_row_infos[l:current_row_idx].boundary_cols
-    let l:cell_count = len(l:boundary_cols) - 1
-    let l:current_cell_idx = s:to_idx(l:cell_count)
 
-    for l:i in range(l:cell_count)
-      if a:col <= l:boundary_cols[s:next(l:i)]
-        let l:current_cell_idx = l:i
-        break
-      endif
-    endfor
-
-    " Move to the adjacent cell or row.
-    let l:target_cell_idx = l:current_cell_idx + a:direction
-
-    if l:target_cell_idx < 0
-      let l:target_row_idx -= 1
-
-      if l:target_row_idx < 0
-        return []
-      endif
-
-      let l:target_cell_idx = s:get_last_cell_idx(l:table_row_infos[l:target_row_idx])
-    elseif l:cell_count <= l:target_cell_idx
-      let l:target_row_idx += 1
-
-      if len(l:table_row_infos) <= l:target_row_idx
-        return []
-      endif
-
+    if a:direction ==# s:TO_LEFT
+      let l:target_cell_idx =
+            \ s:get_last_cell_idx(l:table_row_infos[l:target_row_idx])
+    else
       let l:target_cell_idx = 0
     endif
   endif
