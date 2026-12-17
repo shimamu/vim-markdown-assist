@@ -29,6 +29,7 @@ if get(g:, 'markdown_assist_enable_default_mappings', 1)
   nmap <buffer> [mda]tf <Plug>(mda-table-format)
   nmap <buffer> [mda]tI <Plug>(mda-table-add-column-left)
   nmap <buffer> [mda]tA <Plug>(mda-table-add-column-right)
+  nmap <buffer> [mda]tyy <Plug>(mda-table-yank-column)
   nmap <buffer> [mda]tp <Plug>(mda-table-paste-column-right)
   nmap <buffer> [mda]tP <Plug>(mda-table-paste-column-left)
   nmap <buffer> [mda]tmh <Plug>(mda-table-move-column-left)
@@ -724,6 +725,34 @@ function! s:add_table_column(direction)
 
   call cursor(l:start_lnum, s:next(l:separator_col + s:MD_MARKER_SPACE_LEN))
 endfunction
+
+" feat: table column yank (normal mode) {{{3
+" s:md_table_yank_column() {{{4
+function! s:md_table_yank_column(register) abort
+  if !s:is_table_line(line('.'))
+    return
+  endif
+
+  let l:prefix = strpart(getline('.'), 0, s:prev(col('.')))
+  let l:column_idx = max([
+        \ 0,
+        \ s:to_idx(count(split(l:prefix, '\zs'), '|')),
+        \ ])
+
+  let [l:start_lnum, l:end_lnum] = s:get_table_range(line('.'))
+  let l:column = []
+
+  for l:line in getline(l:start_lnum, l:end_lnum)
+    let l:cells = s:parse_table_row(l:line)
+    call add(l:column, get(l:cells, l:column_idx, ''))
+  endfor
+
+  if a:register !=# '_'
+    call setreg(a:register, l:column, 'V')
+  endif
+endfunction
+
+nnoremap <silent> <Plug>(mda-table-yank-column) :<C-u>call <SID>md_table_yank_column(v:register)<CR>
 
 " feat: table column pasting (normal mode) {{{3
 " s:md_table_paste_column() {{{4
