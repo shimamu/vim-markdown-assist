@@ -35,6 +35,7 @@ if get(g:, 'markdown_assist_enable_default_mappings', 1)
   nmap <buffer> [mda]tP <Plug>(mda-table-paste-column-left)
   nmap <buffer> <S-Tab> <Plug>(mda-table-move-cursor-left)
   nmap <buffer> <Tab> <Plug>(mda-table-move-cursor-right)
+  nmap <buffer> [mda]tx <Plug>(mda-table-delete-cell)
   nmap <buffer> [mda]tdd <Plug>(mda-table-delete-column)
 
   nmap <buffer> [mda]qi <Plug>(mda-quote-insert)
@@ -1069,6 +1070,91 @@ endfunction
 function! s:get_last_cell_idx(table_row_info) abort
   return len(a:table_row_info.boundary_cols) - 2
 endfunction
+
+" feat: table cell deletion (normal mode) {{{3
+" s:md_table_delete_cell() {{{4
+function! s:md_table_delete_cell() abort
+  if !s:is_table_line(line('.'))
+    return
+  endif
+
+  let l:lnum = line('.')
+  let l:prefix = strpart(getline('.'), 0, s:prev(col('.')))
+  let l:column_idx = max([
+        \ 0,
+        \ s:to_idx(count(split(l:prefix, '\zs'), '|')),
+        \ ])
+
+  let [l:start_lnum, l:end_lnum] = s:get_table_range(l:lnum)
+
+  " Skip the header and separator rows.
+  if l:lnum <= s:next(l:start_lnum)
+    return
+  endif
+
+  " Fill missing cells before deleting a cell.
+  call s:format_table()
+
+  let [l:start_lnum, l:end_lnum] = s:get_table_range(l:lnum)
+  let l:lines = getline(l:start_lnum, l:end_lnum)
+  let l:first_idx = l:lnum - l:start_lnum
+  let l:column_values = []
+
+  " Collect the cells to be shifted up.
+  for l:i in range(l:first_idx, len(l:lines) - 1)
+    let l:cells = s:parse_table_row(l:lines[l:i])
+    call add(l:column_values, l:cells[l:column_idx])
+  endfor
+
+  " Shift the cells up and clear the last cell.
+  for l:i in range(len(l:column_values))
+    let l:cells = s:parse_table_row(l:lines[l:first_idx + l:i])
+
+    let l:cells[l:column_idx] = l:i == s:prev(len(l:column_values))
+          \ ? ''
+          \ : l:column_values[s:next(l:i)]
+
+    call setbufline('%', l:start_lnum + l:first_idx + l:i,
+          \ s:build_table_row(l:cells))
+  endfor
+
+  " Remove the last row when all its cells are empty.
+  if l:end_lnum > l:start_lnum + 2
+    let l:last_cells = s:parse_table_row(getline(l:end_lnum))
+    let l:has_content = 0
+
+    for l:cell in l:last_cells
+      if !empty(trim(l:cell))
+        let l:has_content = 1
+        break
+      endif
+    endfor
+
+    if !l:has_content
+      call deletebufline('%', l:end_lnum)
+
+      if l:lnum == l:end_lnum
+        let l:lnum = s:prev(l:lnum)
+      endif
+    endif
+  endif
+
+  call cursor(l:lnum, 1)
+  call s:format_table()
+
+  " Move the cursor to the deleted cell.
+  let l:target_line = getline(l:lnum)
+  let l:boundary_col = 0
+
+  for l:i in range(s:to_count(l:column_idx))
+    let l:boundary_col = s:to_col(
+          \ match(l:target_line, '|', l:boundary_col))
+  endfor
+
+  call cursor(l:lnum, s:next(l:boundary_col + s:MD_MARKER_SPACE_LEN))
+endfunction
+
+nnoremap <silent> <Plug>(mda-table-delete-cell) :<C-u>call <SID>md_table_delete_cell()<CR>
 
 " feat: table column deletion (normal mode) {{{3
 " s:md_table_delete_column() {{{4
