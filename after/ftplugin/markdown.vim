@@ -27,6 +27,7 @@ if get(g:, 'markdown_assist_enable_default_mappings', 1)
   nmap <buffer> [mda]tw <Plug>(mda-table-wrap)
   xmap <buffer> [mda]tw <Plug>(mda-table-wrap)
   nmap <buffer> [mda]tf <Plug>(mda-table-format)
+  nmap <buffer> [mda]ti <Plug>(mda-table-insert-cell)
   nmap <buffer> [mda]tI <Plug>(mda-table-add-column-left)
   nmap <buffer> [mda]tA <Plug>(mda-table-add-column-right)
   nmap <buffer> [mda]tyy <Plug>(mda-table-yank-column)
@@ -659,6 +660,86 @@ function! s:md_table_format(...)
 endfunction
 
 nnoremap <silent> <Plug>(mda-table-format) :<C-u>call <SID>md_table_format()<CR>
+
+" feat: table cell insertion (normal mode) {{{3
+" s:md_table_insert_cell() {{{4
+function! s:md_table_insert_cell() abort
+  if !s:is_table_line(line('.'))
+    return
+  endif
+
+  let l:lnum = line('.')
+  let l:prefix = strpart(getline('.'), 0, s:prev(col('.')))
+  let l:column_idx = max([
+        \ 0,
+        \ s:to_idx(count(split(l:prefix, '\zs'), '|')),
+        \ ])
+
+  let [l:start_lnum, l:end_lnum] = s:get_table_range(l:lnum)
+
+  " Skip the header and separator rows.
+  if l:lnum <= s:next(l:start_lnum)
+    return
+  endif
+
+  " Fill missing cells before inserting a cell.
+  call s:format_table()
+
+  let [l:start_lnum, l:end_lnum] = s:get_table_range(l:lnum)
+  let l:lines = getline(l:start_lnum, l:end_lnum)
+  let l:first_idx = l:lnum - l:start_lnum
+  let l:column_values = []
+
+  " Collect the cells to be shifted down.
+  for l:i in range(l:first_idx, len(l:lines) - 1)
+    let l:cells = s:parse_table_row(l:lines[l:i])
+    call add(l:column_values, l:cells[l:column_idx])
+  endfor
+
+  let l:column_count = len(s:parse_table_row(l:lines[0]))
+
+  " Add a new row only when the last cell contains content.
+  if !empty(trim(l:column_values[-1]))
+    call append(
+          \ l:end_lnum,
+          \ s:build_table_row(repeat([''], l:column_count)))
+  endif
+
+  " Shift the cells down and clear the cell at the cursor row.
+  for l:i in range(len(l:column_values))
+    let l:cells = s:parse_table_row(l:lines[l:first_idx + l:i])
+
+    let l:cells[l:column_idx] = l:i == 0
+          \ ? ''
+          \ : l:column_values[s:prev(l:i)]
+
+    call setbufline('%', l:start_lnum + l:first_idx + l:i,
+          \ s:build_table_row(l:cells))
+  endfor
+
+  " Move the last cell to the newly added row.
+  if !empty(trim(l:column_values[-1]))
+    let l:cells = repeat([''], l:column_count)
+    let l:cells[l:column_idx] = l:column_values[-1]
+    call setbufline('%', l:end_lnum + 1, s:build_table_row(l:cells))
+  endif
+
+  call cursor(l:lnum, 1)
+  call s:format_table()
+
+  " Move the cursor to the inserted empty cell.
+  let l:target_line = getline(l:lnum)
+  let l:boundary_col = 0
+
+  for l:i in range(s:to_count(l:column_idx))
+    let l:boundary_col = s:to_col(
+          \ match(l:target_line, '|', l:boundary_col))
+  endfor
+
+  call cursor(l:lnum, s:next(l:boundary_col + s:MD_MARKER_SPACE_LEN))
+endfunction
+
+nnoremap <silent> <Plug>(mda-table-insert-cell) :<C-u>call <SID>md_table_insert_cell()<CR>
 
 " feat: table column insertion (normal mode) {{{3
 " s:md_table_add_column() {{{4
