@@ -323,8 +323,10 @@ function! s:md_table_wrap() range abort
   let l:start_lnum = min([a:firstline, a:lastline])
   let l:end_lnum = max([a:firstline, a:lastline])
 
-  call s:convert_csv_to_table(l:start_lnum, l:end_lnum)
-  call cursor(l:start_lnum, 1)
+  let l:cursor_lnum = l:end_lnum
+  let l:cursor_col = col('.')
+  let [l:cursor_lnum, l:cursor_col] = s:convert_csv_to_table(l:start_lnum, l:end_lnum, l:cursor_lnum, l:cursor_col)
+  call cursor(l:cursor_lnum, l:cursor_col)
   call s:format_table()
 endfunction
 
@@ -337,31 +339,37 @@ function! s:is_table_line(lnum)
 endfunction
 
 " s:convert_csv_to_table() {{{4
-function! s:convert_csv_to_table(start_lnum, end_lnum)
+function! s:convert_csv_to_table(start_lnum, end_lnum, cursor_lnum, cursor_col)
   let l:lines = getline(a:start_lnum, a:end_lnum)
+  let l:cursor_lnum = a:cursor_lnum
+  let l:cursor_col = a:cursor_col
   let l:table = []
   let l:has_previous_table = (1 < a:start_lnum)
         \ && s:is_table_line(s:prev(a:start_lnum))
 
   for l:line in l:lines
-    let l:line = substitute(l:line, '\s*,\s*', ' | ', 'g')
-    call add(l:table, '| ' . l:line . ' |')
+    let l:line = substitute(l:line, ',', '|', 'g')
+    call add(l:table, '|' . l:line . '|')
   endfor
+  let l:cursor_col += 1
 
   if !l:has_previous_table
     " Insert a centered alignment row after the first row.
     let l:column_count = len(split(l:lines[0], ',', 1))
     let l:separator = repeat([s:MD_ALIGNMENT_CENTER], l:column_count)
     call insert(l:table, s:build_table_row(l:separator), 1)
+    let l:cursor_lnum += 1
 
     " Add an empty data row when only one row is selected.
     if len(l:lines) == 1
       let l:blank_cells = repeat([''], l:column_count)
       call add(l:table, s:build_table_row(l:blank_cells))
+      let l:cursor_lnum -= 1
     endif
   endif
 
   call s:replace_lines(a:start_lnum, a:end_lnum, l:table)
+  return [l:cursor_lnum, l:cursor_col]
 endfunction
 
 "s:build_table_row() {{{4
