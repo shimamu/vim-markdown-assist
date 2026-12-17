@@ -29,6 +29,8 @@ if get(g:, 'markdown_assist_enable_default_mappings', 1)
   nmap <buffer> [mda]tf <Plug>(mda-table-format)
   nmap <buffer> [mda]tI <Plug>(mda-table-add-column-left)
   nmap <buffer> [mda]tA <Plug>(mda-table-add-column-right)
+  nmap <buffer> [mda]tp <Plug>(mda-table-paste-column-right)
+  nmap <buffer> [mda]tP <Plug>(mda-table-paste-column-left)
   nmap <buffer> [mda]tmh <Plug>(mda-table-move-column-left)
   nmap <buffer> [mda]tml <Plug>(mda-table-move-column-right)
   nmap <buffer> <S-Tab> <Plug>(mda-table-move-cursor-left)
@@ -721,6 +723,91 @@ function! s:add_table_column(direction)
   endfor
 
   call cursor(l:start_lnum, s:next(l:separator_col + s:MD_MARKER_SPACE_LEN))
+endfunction
+
+" feat: table column pasting (normal mode) {{{3
+" s:md_table_paste_column() {{{4
+function! s:md_table_paste_column(side, register) abort
+  let l:direction = a:side ==# 'left'
+        \ ? s:TO_LEFT
+        \ : s:TO_RIGHT
+
+  call s:paste_table_column(l:direction, a:register)
+endfunction
+
+nnoremap <silent> <Plug>(mda-table-paste-column-left) :<C-u>call <SID>md_table_paste_column('left', v:register)<CR>
+nnoremap <silent> <Plug>(mda-table-paste-column-right) :<C-u>call <SID>md_table_paste_column('right', v:register)<CR>
+
+" s:paste_table_column() {{{4
+function! s:paste_table_column(direction, register) abort
+  if !s:is_table_line(line('.'))
+    return
+  endif
+
+  let l:lnum = line('.')
+  let l:prefix = strpart(getline('.'), 0, s:prev(col('.')))
+  let l:column_idx = max([
+        \ 0,
+        \ s:to_idx(count(split(l:prefix, '\zs'), '|')),
+        \ ])
+
+  " Get the column from the register.
+  let l:column = getreg(a:register, 1, 1)
+
+  if empty(l:column)
+    return
+  endif
+
+  " Fill missing cells before pasting a column.
+  call s:format_table()
+
+  let [l:start_lnum, l:end_lnum] = s:get_table_range(l:lnum)
+  let l:lines = getline(l:start_lnum, l:end_lnum)
+  let l:column_count = len(s:parse_table_row(l:lines[0]))
+  let l:insert_column_idx = a:direction ==# s:TO_LEFT
+        \ ? l:column_idx
+        \ : s:next(l:column_idx)
+
+  if trim(get(l:column, 1, '')) !~# '^:\?-\+:\?$'
+    call insert(l:column, s:MD_ALIGNMENT_CENTER, 1)
+  endif
+
+  " Add rows when the register contains more rows than the table.
+  while len(l:lines) < len(l:column)
+    let l:blank_cells = repeat([''], l:column_count)
+    call append(l:end_lnum, s:build_table_row(l:blank_cells))
+    let l:end_lnum = s:next(l:end_lnum)
+    call add(l:lines, getline(l:end_lnum))
+  endwhile
+
+  " Insert the column into every row.
+  let l:formatted = []
+
+  for l:i in range(len(l:lines))
+    let l:cells = s:parse_table_row(l:lines[l:i])
+    let l:cell = get(l:column, l:i, '')
+
+    call insert(l:cells, l:cell, l:insert_column_idx)
+    call add(l:formatted, s:build_table_row(l:cells))
+  endfor
+
+  call s:replace_lines(l:start_lnum, l:end_lnum, l:formatted)
+
+  call cursor(l:start_lnum, 1)
+  call s:format_table()
+
+  " Move the cursor to the first cell of the inserted column.
+  let l:header_line = getline(l:start_lnum)
+  let l:boundary_col = 1
+
+  for l:i in range(l:insert_column_idx)
+    let l:boundary_col = s:to_col(
+          \ stridx(l:header_line, '|', l:boundary_col))
+  endfor
+
+  call cursor(
+        \ l:start_lnum,
+        \ s:next(l:boundary_col + s:MD_MARKER_SPACE_LEN))
 endfunction
 
 " feat: table column movement (normal mode) {{{3
