@@ -32,8 +32,6 @@ if get(g:, 'markdown_assist_enable_default_mappings', 1)
   nmap <buffer> [mda]tyy <Plug>(mda-table-yank-column)
   nmap <buffer> [mda]tp <Plug>(mda-table-paste-column-right)
   nmap <buffer> [mda]tP <Plug>(mda-table-paste-column-left)
-  nmap <buffer> [mda]tmh <Plug>(mda-table-move-column-left)
-  nmap <buffer> [mda]tml <Plug>(mda-table-move-column-right)
   nmap <buffer> <S-Tab> <Plug>(mda-table-move-cursor-left)
   nmap <buffer> <Tab> <Plug>(mda-table-move-cursor-right)
   nmap <buffer> [mda]tdd <Plug>(mda-table-delete-column)
@@ -837,92 +835,6 @@ function! s:paste_table_column(direction, register) abort
   call cursor(
         \ l:start_lnum,
         \ s:next(l:boundary_col + s:MD_MARKER_SPACE_LEN))
-endfunction
-
-" feat: table column movement (normal mode) {{{3
-" s:md_table_move_column() {{{4
-function! s:md_table_move_column(side) abort
-  let l:direction = a:side ==# 'left'
-        \ ? s:TO_LEFT
-        \ : s:TO_RIGHT
-  call s:move_table_column(l:direction)
-endfunction
-
-nnoremap <silent> <Plug>(mda-table-move-column-left) :<C-u>call <SID>md_table_move_column('left')<CR>
-nnoremap <silent> <Plug>(mda-table-move-column-right) :<C-u>call <SID>md_table_move_column('right')<CR>
-
-" s:move_table_column() {{{4
-function! s:move_table_column(direction) abort
-  if !s:is_table_line(line('.'))
-    return
-  endif
-
-  let l:line = getline('.')
-
-  if strpart(l:line, s:to_byte_idx(col('.')), 1) ==# '|'
-    return
-  endif
-
-  let l:lnum = line('.')
-  let l:prefix = strpart(l:line, 0, s:prev(col('.')))
-  let l:column_idx = max([
-        \ 0,
-        \ s:to_idx(count(split(l:prefix, '\zs'), '|')),
-        \ ])
-
-  let [l:start_lnum, l:end_lnum] = s:get_table_range(l:lnum)
-  let l:column_count = len(s:parse_table_row(getline(l:start_lnum)))
-  let l:target_column_idx = l:column_idx + a:direction
-
-  " Do nothing if the column is already at the corresponding edge.
-  if l:target_column_idx < 0
-        \ || l:column_count <= l:target_column_idx
-    return
-  endif
-
-  " Save the cursor offset from the cell content start.
-  let l:cell_start_col = s:to_col(match(l:line, '|', 0))
-
-  for l:i in range(l:column_idx)
-    let l:cell_start_col = s:to_col(match(l:line, '|', l:cell_start_col))
-  endfor
-
-  let l:cell_content_start_col = l:cell_start_col
-  let l:cell_content_start_col += strlen(matchstr(
-        \ strpart(l:line, l:cell_start_col), '^\s*'))
-
-  let l:cursor_offset = max([col('.') - l:cell_content_start_col, 1])
-
-  " Fill missing cells before moving a column.
-  call s:format_table()
-
-  let [l:start_lnum, l:end_lnum] = s:get_table_range(l:lnum)
-  let l:lines = getline(l:start_lnum, l:end_lnum)
-
-  " Swap adjacent columns in every row.
-  let l:swapped_lines = []
-
-  for l:line in l:lines
-    let l:cells = s:parse_table_row(l:line)
-    let l:cell = l:cells[l:column_idx]
-    let l:cells[l:column_idx] = l:cells[l:target_column_idx]
-    let l:cells[l:target_column_idx] = l:cell
-    call add(l:swapped_lines, s:build_table_row(l:cells))
-  endfor
-
-  call s:replace_lines(l:start_lnum, l:end_lnum, l:swapped_lines)
-  call cursor(l:lnum, 1)
-  call s:format_table()
-
-  " Restore the cursor position within the moved cell.
-  let l:target_line = getline(l:lnum)
-  let l:cell_start_col = s:to_col(match(l:target_line, '|', 0))
-
-  for l:i in range(l:target_column_idx)
-    let l:cell_start_col = s:to_col(match(l:target_line, '|', l:cell_start_col))
-  endfor
-
-  call cursor(l:lnum, l:cell_start_col + s:MD_MARKER_SPACE_LEN + l:cursor_offset)
 endfunction
 
 " feat: table cell navigation (normal mode) {{{3
