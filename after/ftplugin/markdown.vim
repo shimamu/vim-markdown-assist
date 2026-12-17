@@ -33,7 +33,7 @@ if get(g:, 'markdown_assist_enable_default_mappings', 1)
   nmap <buffer> [mda]tml <Plug>(mda-table-move-column-right)
   nmap <buffer> <S-Tab> <Plug>(mda-table-move-cursor-left)
   nmap <buffer> <Tab> <Plug>(mda-table-move-cursor-right)
-  nmap <buffer> [mda]td <Plug>(mda-table-delete-column)
+  nmap <buffer> [mda]tdd <Plug>(mda-table-delete-column)
 
   nmap <buffer> [mda]qi <Plug>(mda-quote-insert)
   xmap <buffer> [mda]qi <Plug>(mda-quote-insert)
@@ -963,7 +963,7 @@ endfunction
 
 " feat: table column deletion (normal mode) {{{3
 " s:md_table_delete_column() {{{4
-function! s:md_table_delete_column() abort
+function! s:md_table_delete_column(register) abort
   if !s:is_table_line(line('.'))
     return
   endif
@@ -981,6 +981,18 @@ function! s:md_table_delete_column() abort
   let [l:start_lnum, l:end_lnum] = s:get_table_range(l:lnum)
   let l:lines = getline(l:start_lnum, l:end_lnum)
   let l:column_count = len(s:parse_table_row(l:lines[0]))
+
+  " Collect the specified column for the register.
+  if a:register !=# '_'
+    let l:column = []
+
+    for l:line in l:lines
+      let l:cells = s:parse_table_row(l:line)
+      call add(l:column, l:cells[l:column_idx])
+    endfor
+
+    call setreg(a:register, l:column, 'V')
+  endif
 
   " Handle the last remaining column.
   if l:column_count == 1
@@ -1049,7 +1061,7 @@ function! s:md_table_delete_column() abort
   call cursor(l:lnum, s:next(l:boundary_col + s:MD_MARKER_SPACE_LEN))
 endfunction
 
-nnoremap <silent> <Plug>(mda-table-delete-column) :<C-u>call <SID>md_table_delete_column()<CR>
+nnoremap <silent> <Plug>(mda-table-delete-column) :<C-u>call <SID>md_table_delete_column(v:register)<CR>
 
 " GFM Spec 5. Container blocks {{{1
 " 5.1 Block quotes {{{2
