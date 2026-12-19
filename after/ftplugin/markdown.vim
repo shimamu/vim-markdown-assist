@@ -1106,7 +1106,7 @@ endfunction
 
 nnoremap <silent> <Plug>(mda-table-delete-cell) :<C-u>call <SID>md_table_delete_cell()<CR>
 
-" feat: table cell navigation (normal mode) {{{3
+" feat: table cursor navigation (normal mode) {{{3
 " s:md_table_move_cell_cursor() {{{4
 function! s:md_table_move_cell_cursor(side) abort
   let l:direction = a:side ==# 'left'
