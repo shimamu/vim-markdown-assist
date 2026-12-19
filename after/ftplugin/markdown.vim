@@ -403,46 +403,12 @@ function! s:format_table()
   let l:line = getline(l:lnum)
   let l:cursor_col = col('.')
   let l:is_pipe = strpart(l:line, s:to_idx(l:cursor_col), 1) ==# '|'
-
-  " Determine the current cell.
-  let l:left_pipe_col = s:to_col(
-        \ strridx(strpart(l:line, 0, l:cursor_col), '|'))
-
-  if l:left_pipe_col == 0
-    let l:left_pipe_col = s:to_col(stridx(l:line, '|'))
-  endif
-
-  let l:cell_idx = 0
-  let l:pipe_col = s:to_col(stridx(l:line, '|'))
-
-  while 0 < l:pipe_col && l:pipe_col < l:left_pipe_col
-    let l:cell_idx += 1
-    let l:pipe_col = s:to_col(
-          \ stridx(l:line, '|', s:to_idx(s:next(l:pipe_col))))
-  endwhile
+  let l:cell_info = s:get_table_cell_info(l:lnum, l:cursor_col)
 
   " Save the cursor position within the current cell.
-  let l:right_pipe_col = s:to_col(
-        \ stridx(l:line, '|', s:to_idx(s:next(l:left_pipe_col))))
-
-  if l:right_pipe_col == 0
-    let l:right_pipe_col = s:next(strlen(l:line))
-  endif
-
-  let l:cell = strpart(
-        \ l:line,
-        \ s:to_idx(s:next(l:left_pipe_col)),
-        \ s:count_between(l:left_pipe_col, l:right_pipe_col),
-        \ )
-
-  let l:leading_len = strlen(matchstr(l:cell, '^\s*'))
-  let l:trailing_len = strlen(matchstr(l:cell, '\s*$'))
-  let l:content_len = max([
-        \ 0,
-        \ strlen(l:cell) - l:leading_len - l:trailing_len,
-        \ ])
-
-  let l:cell_offset = l:cursor_col - s:next(l:left_pipe_col)
+  let l:cell_offset = l:cursor_col - s:next(l:cell_info.left_pipe_col)
+  let l:leading_len = strlen(l:cell_info.leading_str)
+  let l:content_len = strlen(l:cell_info.content_str)
 
   if l:content_len == 0
     let l:cursor_type = 'trailing'
@@ -560,7 +526,7 @@ function! s:format_table()
   let l:target_left_pipe_col = s:to_col(stridx(l:formatted_line, '|'))
 
   let l:i = 0
-  while l:i < l:cell_idx
+  while l:i < l:cell_info.cell_idx
     let l:target_left_pipe_col = s:to_col(
           \ stridx(l:formatted_line, '|',
           \ s:to_idx(s:next(l:target_left_pipe_col))))
@@ -614,6 +580,48 @@ function! s:format_table()
 
   call setline(l:start_lnum, l:formatted)
   call cursor(l:lnum, l:target_col)
+endfunction
+
+" s:get_table_cell_info() {{{4
+function! s:get_table_cell_info(lnum, cursor_col) abort
+  let l:line = getline(a:lnum)
+  let l:before_cursor_str = strpart(l:line, 0, a:cursor_col)
+
+  let l:left_pipe_col = s:to_col(strridx(l:before_cursor_str, '|'))
+  if l:left_pipe_col == 0
+    let l:left_pipe_col = s:to_col(stridx(l:line, '|'))
+  endif
+
+  let l:right_pipe_col = s:to_col(
+        \ stridx(l:line, '|', s:to_idx(s:next(l:left_pipe_col))))
+
+  let l:cell_idx = s:to_idx(count(split(l:before_cursor_str, '\zs'), '|'))
+
+  let l:cell_str = strpart(
+        \ l:line,
+        \ s:to_idx(s:next(l:left_pipe_col)),
+        \ s:count_between(l:left_pipe_col, l:right_pipe_col),
+        \ )
+
+  let l:leading_str = matchstr(l:cell_str, '^\s*')
+  let l:trailing_str = matchstr(l:cell_str, '\s*$')
+  let l:content_str = strpart(
+        \ l:cell_str,
+        \ strlen(l:leading_str),
+        \ max([
+        \   0,
+        \   strlen(l:cell_str) - strlen(l:leading_str) - strlen(l:trailing_str),
+        \ ]),
+        \ )
+
+  return {
+        \ 'left_pipe_col': l:left_pipe_col,
+        \ 'right_pipe_col': l:right_pipe_col,
+        \ 'cell_idx': l:cell_idx,
+        \ 'leading_str': l:leading_str,
+        \ 'content_str': l:content_str,
+        \ 'trailing_str': l:trailing_str,
+        \ }
 endfunction
 
 "s:parse_table_row() {{{4
