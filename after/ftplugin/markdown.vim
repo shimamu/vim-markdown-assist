@@ -424,18 +424,6 @@ function! s:format_table()
           \ - l:leading_len - l:content_len
   endif
 
-  " Save the pipe index when the cursor is on a pipe.
-  if l:is_pipe
-    let l:pipe_idx = 0
-    let l:pipe_col = s:to_col(stridx(l:line, '|'))
-
-    while 0 < l:pipe_col && l:pipe_col < l:cursor_col
-      let l:pipe_idx += 1
-      let l:pipe_col = s:to_col(
-            \ stridx(l:line, '|', s:to_idx(s:next(l:pipe_col))))
-    endwhile
-  endif
-
   let [l:start_lnum, l:end_lnum] = s:get_table_range(l:lnum)
 
   let l:lines = getline(l:start_lnum, l:end_lnum)
@@ -523,15 +511,8 @@ function! s:format_table()
   " Restore the cursor position within the formatted cell.
   let l:formatted_line = l:formatted[l:lnum - l:start_lnum]
 
-  let l:target_left_pipe_col = s:to_col(stridx(l:formatted_line, '|'))
-
-  let l:i = 0
-  while l:i < l:cell_info.cell_idx
-    let l:target_left_pipe_col = s:to_col(
-          \ stridx(l:formatted_line, '|',
-          \ s:to_idx(s:next(l:target_left_pipe_col))))
-    let l:i += 1
-  endwhile
+  let l:target_left_pipe_col =
+        \ s:to_col(match(l:formatted_line, '|', 0, s:to_count(l:cell_info.cell_idx)))
 
   let l:target_right_pipe_col = s:to_col(
         \ stridx(l:formatted_line, '|',
@@ -564,18 +545,9 @@ function! s:format_table()
     endif
   endif
 
-  if l:is_pipe
-    let l:target_col = s:to_col(stridx(l:formatted_line, '|'))
-    let l:i = 0
-
-    while l:i < l:pipe_idx
-      let l:target_col = s:to_col(
-            \ stridx(l:formatted_line, '|',
-            \ s:to_idx(s:next(l:target_col))))
-      let l:i += 1
-    endwhile
-  else
-    let l:target_col = s:next(l:target_left_pipe_col) + l:target_offset
+  let l:target_col = l:target_left_pipe_col
+  if !l:is_pipe
+    let l:target_col += s:MD_MARKER_SPACE_LEN + l:target_offset
   endif
 
   call setline(l:start_lnum, l:formatted)
