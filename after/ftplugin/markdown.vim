@@ -406,7 +406,7 @@ function! s:format_table()
   let l:cell_idx = 0
   let l:pipe_col = s:to_col(stridx(l:line, '|'))
 
-  while l:pipe_col > 0 && l:pipe_col < l:left_pipe_col
+  while 0 < l:pipe_col && l:pipe_col < l:left_pipe_col
     let l:cell_idx += 1
     let l:pipe_col = s:to_col(
           \ stridx(l:line, '|', s:to_idx(s:next(l:pipe_col))))
@@ -682,11 +682,7 @@ function! s:add_table_column(direction)
   endif
 
   let l:lnum = line('.')
-  let l:prefix = strpart(getline('.'), 0, s:prev(col('.')))
-  let l:column_idx = max([
-        \ 0,
-        \ s:to_idx(count(split(l:prefix, '\zs'), '|')),
-        \ ])
+  let l:column_idx = s:get_table_column_idx(l:lnum, col('.'))
 
   " Fill missing cells before adding a column.
   call s:format_table()
@@ -726,6 +722,22 @@ function! s:add_table_column(direction)
   call cursor(l:start_lnum, s:next(l:separator_col + s:MD_MARKER_SPACE_LEN))
 endfunction
 
+" s:get_table_column_idx() {{{4
+function! s:get_table_column_idx(lnum, col) abort
+  let l:line = getline(a:lnum)
+  let l:prefix_len = a:col
+
+  if a:col ==# strlen(l:line) && l:line =~# '|$'
+    let l:prefix_len = s:prev(l:prefix_len)
+  endif
+
+  let l:prefix = strpart(l:line, 0, l:prefix_len)
+  return max([
+        \ 0,
+        \ s:to_idx(count(split(l:prefix, '\zs'), '|')),
+        \ ])
+endfunction
+
 " feat: table column yank (normal mode) {{{3
 " s:md_table_yank_column() {{{4
 function! s:md_table_yank_column(register) abort
@@ -733,11 +745,7 @@ function! s:md_table_yank_column(register) abort
     return
   endif
 
-  let l:prefix = strpart(getline('.'), 0, s:prev(col('.')))
-  let l:column_idx = max([
-        \ 0,
-        \ s:to_idx(count(split(l:prefix, '\zs'), '|')),
-        \ ])
+  let l:column_idx = s:get_table_column_idx(line('.'), col('.'))
 
   let [l:start_lnum, l:end_lnum] = s:get_table_range(line('.'))
   let l:column = []
@@ -774,11 +782,7 @@ function! s:paste_table_column(direction, register) abort
   endif
 
   let l:lnum = line('.')
-  let l:prefix = strpart(getline('.'), 0, s:prev(col('.')))
-  let l:column_idx = max([
-        \ 0,
-        \ s:to_idx(count(split(l:prefix, '\zs'), '|')),
-        \ ])
+  let l:column_idx = s:get_table_column_idx(l:lnum, col('.'))
 
   " Get the column from the register.
   let l:column = getreg(a:register, 1, 1)
@@ -847,11 +851,7 @@ function! s:md_table_delete_column(register) abort
   endif
 
   let l:lnum = line('.')
-  let l:prefix = strpart(getline('.'), 0, s:prev(col('.')))
-  let l:column_idx = max([
-        \ 0,
-        \ s:to_idx(count(split(l:prefix, '\zs'), '|')),
-        \ ])
+  let l:column_idx = s:get_table_column_idx(l:lnum, col('.'))
 
   " Fill missing cells before removing a column.
   call s:format_table()
@@ -949,11 +949,7 @@ function! s:md_table_insert_cell() abort
   endif
 
   let l:lnum = line('.')
-  let l:prefix = strpart(getline('.'), 0, s:prev(col('.')))
-  let l:column_idx = max([
-        \ 0,
-        \ s:to_idx(count(split(l:prefix, '\zs'), '|')),
-        \ ])
+  let l:column_idx = s:get_table_column_idx(l:lnum, col('.'))
 
   let [l:start_lnum, l:end_lnum] = s:get_table_range(l:lnum)
 
@@ -1029,11 +1025,7 @@ function! s:md_table_delete_cell() abort
   endif
 
   let l:lnum = line('.')
-  let l:prefix = strpart(getline('.'), 0, s:prev(col('.')))
-  let l:column_idx = max([
-        \ 0,
-        \ s:to_idx(count(split(l:prefix, '\zs'), '|')),
-        \ ])
+  let l:column_idx = s:get_table_column_idx(l:lnum, col('.'))
 
   let [l:start_lnum, l:end_lnum] = s:get_table_range(l:lnum)
 
