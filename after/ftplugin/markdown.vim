@@ -428,7 +428,6 @@ function! s:format_table()
 
   let l:lines = getline(l:start_lnum, l:end_lnum)
   let l:rows = []
-  let l:alignments = []
   let l:column_widths = []
 
   " Parse rows and determine column widths.
@@ -436,22 +435,22 @@ function! s:format_table()
     let l:cells = s:parse_table_row(l:line)
 
     if s:is_separator_row(l:cells)
-      let l:alignments = map(copy(l:cells), 's:get_alignment(v:val)')
+      let l:cells = map(l:cells, 's:get_alignment(v:val)')
       call add(l:rows, {'separator': 1, 'cells': l:cells})
     else
       call add(l:rows, {'separator': 0, 'cells': l:cells})
-
-      for l:i in range(len(l:cells))
-        if len(l:column_widths) <= l:i
-          call add(l:column_widths, 0)
-        endif
-
-        let l:column_widths[l:i] = max([
-              \ l:column_widths[l:i],
-              \ strdisplaywidth(l:cells[l:i]),
-              \ ])
-      endfor
     endif
+
+    for l:i in range(len(l:cells))
+      if len(l:column_widths) <= l:i
+        call add(l:column_widths, 0)
+      endif
+
+      let l:column_widths[l:i] = max([
+            \ l:column_widths[l:i],
+            \ strdisplaywidth(l:cells[l:i]),
+            \ ])
+    endfor
   endfor
 
   let l:column_count = len(l:column_widths)
@@ -467,13 +466,6 @@ function! s:format_table()
     endwhile
   endfor
 
-  " Ensure the separator has enough room for alignment markers.
-  for l:i in range(l:column_count)
-    let l:alignment = get(l:alignments, l:i, s:MD_ALIGNMENT_NONE)
-    let l:min_width = max([len(l:alignment), g:MD_TABLE_CELL_MIN_WIDTH])
-    let l:column_widths[l:i] = max([l:min_width, l:column_widths[l:i]])
-  endfor
-
   " Format rows.
   let l:formatted = []
 
@@ -484,7 +476,7 @@ function! s:format_table()
       let l:column_width = l:column_widths[l:i]
 
       if l:row.separator
-        let l:alignment = get(l:alignments, l:i, s:MD_ALIGNMENT_NONE)
+        let l:alignment = get(l:row.cells, l:i, s:MD_ALIGNMENT_NONE)
         let l:colon_count = count(split(l:alignment, '\zs'), ':')
         let l:hyphens = repeat('-', max([1, l:column_width - l:colon_count]))
 
