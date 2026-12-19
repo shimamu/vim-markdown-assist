@@ -353,11 +353,11 @@ function! s:convert_csv_to_table(start_lnum, end_lnum, cursor_lnum, cursor_col)
   for l:line in l:lines
     let l:line = substitute(l:line, ',', '|', 'g')
 
-    if l:line !~# '^|'
+    if l:line !~# '^\s*|'
       let l:line = '|' . l:line
     endif
 
-    if l:line !~# '|$'
+    if l:line !~# '|\s*$'
       let l:line .= '|'
     endif
 
