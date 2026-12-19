@@ -711,15 +711,7 @@ function! s:add_table_column(direction)
   call cursor(l:lnum, 1)
   call s:format_table()
 
-  " Move the cursor to the first cell of the inserted column.
-  let l:header_line = getline(l:start_lnum)
-  let l:separator_col = 1
-
-  for l:i in range(l:insert_column_idx)
-    let l:separator_col = s:to_col(stridx(l:header_line, '|', l:separator_col))
-  endfor
-
-  call cursor(l:start_lnum, s:next(l:separator_col + s:MD_MARKER_SPACE_LEN))
+  call s:move_cursor_to_table_cell(l:start_lnum, l:insert_column_idx)
 endfunction
 
 " s:get_table_column_idx() {{{4
@@ -736,6 +728,22 @@ function! s:get_table_column_idx(lnum, col) abort
         \ 0,
         \ s:to_idx(count(split(l:prefix, '\zs'), '|')),
         \ ])
+endfunction
+
+" s:move_cursor_to_table_cell() {{{4
+function! s:move_cursor_to_table_cell(lnum, column_idx) abort
+  let l:line = getline(a:lnum)
+  let l:boundary_col = 0
+
+  for l:i in range(s:to_count(a:column_idx))
+    let l:boundary_col = s:to_col(
+          \ match(l:line, '|', l:boundary_col))
+  endfor
+
+  call cursor(
+        \ a:lnum,
+        \ s:next(l:boundary_col + s:MD_MARKER_SPACE_LEN),
+        \ )
 endfunction
 
 " feat: table column yank (normal mode) {{{3
@@ -829,18 +837,7 @@ function! s:paste_table_column(direction, register) abort
   call cursor(l:start_lnum, 1)
   call s:format_table()
 
-  " Move the cursor to the first cell of the inserted column.
-  let l:header_line = getline(l:start_lnum)
-  let l:boundary_col = 1
-
-  for l:i in range(l:insert_column_idx)
-    let l:boundary_col = s:to_col(
-          \ stridx(l:header_line, '|', l:boundary_col))
-  endfor
-
-  call cursor(
-        \ l:start_lnum,
-        \ s:next(l:boundary_col + s:MD_MARKER_SPACE_LEN))
+  call s:move_cursor_to_table_cell(l:start_lnum, l:insert_column_idx)
 endfunction
 
 " feat: table column deletion (normal mode) {{{3
@@ -929,14 +926,7 @@ function! s:md_table_delete_column(register) abort
         \ 0,
         \ ])
 
-  let l:target_line = getline(l:lnum)
-  let l:boundary_col = 0
-
-  for l:i in range(s:to_count(l:target_column_idx))
-    let l:boundary_col = s:to_col(match(l:target_line, '|', l:boundary_col))
-  endfor
-
-  call cursor(l:lnum, s:next(l:boundary_col + s:MD_MARKER_SPACE_LEN))
+  call s:move_cursor_to_table_cell(l:lnum, l:target_column_idx)
 endfunction
 
 nnoremap <silent> <Plug>(mda-table-delete-column) :<C-u>call <SID>md_table_delete_column(v:register)<CR>
@@ -1003,16 +993,7 @@ function! s:md_table_insert_cell() abort
   call cursor(l:lnum, 1)
   call s:format_table()
 
-  " Move the cursor to the inserted empty cell.
-  let l:target_line = getline(l:lnum)
-  let l:boundary_col = 0
-
-  for l:i in range(s:to_count(l:column_idx))
-    let l:boundary_col = s:to_col(
-          \ match(l:target_line, '|', l:boundary_col))
-  endfor
-
-  call cursor(l:lnum, s:next(l:boundary_col + s:MD_MARKER_SPACE_LEN))
+  call s:move_cursor_to_table_cell(l:lnum, l:column_idx)
 endfunction
 
 nnoremap <silent> <Plug>(mda-table-insert-cell) :<C-u>call <SID>md_table_insert_cell()<CR>
@@ -1084,16 +1065,7 @@ function! s:md_table_delete_cell() abort
   call cursor(l:lnum, 1)
   call s:format_table()
 
-  " Move the cursor to the deleted cell.
-  let l:target_line = getline(l:lnum)
-  let l:boundary_col = 0
-
-  for l:i in range(s:to_count(l:column_idx))
-    let l:boundary_col = s:to_col(
-          \ match(l:target_line, '|', l:boundary_col))
-  endfor
-
-  call cursor(l:lnum, s:next(l:boundary_col + s:MD_MARKER_SPACE_LEN))
+  call s:move_cursor_to_table_cell(l:lnum, l:column_idx)
 endfunction
 
 nnoremap <silent> <Plug>(mda-table-delete-cell) :<C-u>call <SID>md_table_delete_cell()<CR>
