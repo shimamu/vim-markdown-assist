@@ -477,17 +477,14 @@ function! s:format_table()
 
       if l:row.separator
         let l:alignment = get(l:row.cells, l:i, s:MD_ALIGNMENT_NONE)
-        let l:colon_count = count(split(l:alignment, '\zs'), ':')
-        let l:hyphens = repeat('-', max([1, l:column_width - l:colon_count]))
+        let l:cell = repeat('-', l:column_width)
 
-        if l:alignment ==# s:MD_ALIGNMENT_LEFT
-          let l:cell = ':' . l:hyphens
-        elseif l:alignment ==# s:MD_ALIGNMENT_RIGHT
-          let l:cell = l:hyphens . ':'
-        elseif l:alignment ==# s:MD_ALIGNMENT_CENTER
-          let l:cell = ':' . l:hyphens . ':'
-        else
-          let l:cell = repeat('-', l:column_width)
+        if l:alignment ==# s:MD_ALIGNMENT_LEFT || l:alignment ==# s:MD_ALIGNMENT_CENTER
+          let l:cell = substitute(l:cell, '^-', ':', '')
+        endif
+
+        if l:alignment ==# s:MD_ALIGNMENT_RIGHT || l:alignment ==# s:MD_ALIGNMENT_CENTER
+          let l:cell = substitute(l:cell, '-$', ':', '')
         endif
       else
         let l:cell = l:row.cells[l:i]
