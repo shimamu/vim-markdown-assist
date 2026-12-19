@@ -699,7 +699,7 @@ function! s:add_table_column(direction)
   endif
 
   let l:lnum = line('.')
-  let l:column_idx = s:get_table_column_idx(l:lnum, col('.'))
+  let l:column_idx = s:get_operation_target_table_column_idx(l:lnum, col('.'))
 
   " Fill missing cells before adding a column.
   call s:format_table()
@@ -731,20 +731,15 @@ function! s:add_table_column(direction)
   call s:move_cursor_to_table_cell(l:start_lnum, l:insert_column_idx)
 endfunction
 
-" s:get_table_column_idx() {{{4
-function! s:get_table_column_idx(lnum, col) abort
-  let l:line = getline(a:lnum)
-  let l:prefix_len = a:col
+" s:get_operation_target_table_column_idx() {{{4
+function! s:get_operation_target_table_column_idx(lnum, col) abort
+  let l:cell_info = s:get_table_cell_info(a:lnum, a:col)
 
-  if a:col ==# strlen(l:line) && l:line =~# '|$'
-    let l:prefix_len = s:prev(l:prefix_len)
+  if l:cell_info.right_pipe_col == 0
+    return max([0, s:prev(l:cell_info.cell_idx)])
   endif
 
-  let l:prefix = strpart(l:line, 0, l:prefix_len)
-  return max([
-        \ 0,
-        \ s:to_idx(count(split(l:prefix, '\zs'), '|')),
-        \ ])
+  return l:cell_info.cell_idx
 endfunction
 
 " s:move_cursor_to_table_cell() {{{4
@@ -770,7 +765,7 @@ function! s:md_table_yank_column(register) abort
     return
   endif
 
-  let l:column_idx = s:get_table_column_idx(line('.'), col('.'))
+  let l:column_idx = s:get_operation_target_table_column_idx(line('.'), col('.'))
 
   let [l:start_lnum, l:end_lnum] = s:get_table_range(line('.'))
   let l:column = []
@@ -807,7 +802,7 @@ function! s:paste_table_column(direction, register) abort
   endif
 
   let l:lnum = line('.')
-  let l:column_idx = s:get_table_column_idx(l:lnum, col('.'))
+  let l:column_idx = s:get_operation_target_table_column_idx(l:lnum, col('.'))
 
   " Get the column from the register.
   let l:column = getreg(a:register, 1, 1)
@@ -865,7 +860,7 @@ function! s:md_table_delete_column(register) abort
   endif
 
   let l:lnum = line('.')
-  let l:column_idx = s:get_table_column_idx(l:lnum, col('.'))
+  let l:column_idx = s:get_operation_target_table_column_idx(l:lnum, col('.'))
 
   " Fill missing cells before removing a column.
   call s:format_table()
@@ -956,7 +951,7 @@ function! s:md_table_insert_cell() abort
   endif
 
   let l:lnum = line('.')
-  let l:column_idx = s:get_table_column_idx(l:lnum, col('.'))
+  let l:column_idx = s:get_operation_target_table_column_idx(l:lnum, col('.'))
 
   let [l:start_lnum, l:end_lnum] = s:get_table_range(l:lnum)
 
@@ -1023,7 +1018,7 @@ function! s:md_table_delete_cell() abort
   endif
 
   let l:lnum = line('.')
-  let l:column_idx = s:get_table_column_idx(l:lnum, col('.'))
+  let l:column_idx = s:get_operation_target_table_column_idx(l:lnum, col('.'))
 
   let [l:start_lnum, l:end_lnum] = s:get_table_range(l:lnum)
 
