@@ -514,13 +514,13 @@ function! s:format_table()
     let l:target_trailing_len = strlen(l:formatted_cell_info.trailing_str)
     let l:target_content_len = strlen(l:formatted_cell_info.content_str)
 
-    if l:target_trailing_len >= 2
+    if l:target_trailing_len <= s:MD_MARKER_SPACE_LEN
+      let l:target_offset = strlen(l:formatted_cell_info.leading_str)
+            \ + max([0, s:to_idx(l:target_content_len)])
+    else
       let l:target_offset = strlen(l:formatted_cell_info.leading_str)
             \ + l:target_content_len
             \ + min([l:cursor_offset, s:prev(s:to_idx(l:target_trailing_len))])
-    else
-      let l:target_offset = strlen(l:formatted_cell_info.leading_str)
-            \ + max([0, s:to_idx(l:target_content_len)])
     endif
   endif
 
