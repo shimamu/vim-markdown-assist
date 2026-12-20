@@ -532,7 +532,7 @@ function! s:format_table()
 
   let l:target_col = l:formatted_cell_info.left_pipe_col
   if !l:is_pipe
-    let l:target_col += s:MD_MARKER_SPACE_LEN + l:target_offset
+    let l:target_col += l:target_offset
   endif
 
   call setline(l:start_lnum, l:formatted)
@@ -578,7 +578,7 @@ function! s:get_table_cell_info(line, cell_idx) abort
         \ 'right_pipe_col': l:right_pipe_col,
         \ 'cell_idx': a:cell_idx,
         \ 'leading_str': l:leading_str,
-        \ 'content_offset': strlen(l:leading_str),
+        \ 'content_offset': strlen('|' . l:leading_str),
         \ 'content_str': l:content_str,
         \ 'trailing_str': l:trailing_str,
         \ }
