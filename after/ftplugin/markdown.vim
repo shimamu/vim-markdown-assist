@@ -410,6 +410,12 @@ function! s:format_table()
   let l:leading_len = strlen(l:cell_info.leading_str)
   let l:content_len = strlen(l:cell_info.content_str)
 
+  " Classify the cursor position within the cell.
+  " |         cell contents         |
+  "  <-- 1 --><---- 2 ----><-- 3 -->
+  "  1. leading
+  "  2. content
+  "  3. trailing
   if l:content_len == 0
     let l:cursor_type = 'trailing'
     let l:cursor_offset = l:cell_offset
