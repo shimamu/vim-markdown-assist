@@ -573,7 +573,7 @@ function! s:get_table_cell_info(line, cell_idx) abort
         \ ]),
         \ )
   if strlen(l:content_str) == 0
-    let l:leading_str = 0
+    let l:leading_str = ''
   endif
 
   return {
