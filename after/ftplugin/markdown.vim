@@ -406,7 +406,7 @@ function! s:format_table()
   let l:cell_info = s:get_table_cursor_cell_info(l:lnum, l:cursor_col)
 
   " Save the cursor position within the current cell.
-  let l:cell_offset = l:cursor_col - s:next(l:cell_info.left_pipe_col)
+  let l:cursor_offset_from_leading = l:cursor_col - s:next(l:cell_info.left_pipe_col)
   let l:leading_len = strlen(l:cell_info.leading_str)
   let l:content_len = strlen(l:cell_info.content_str)
 
@@ -417,16 +417,16 @@ function! s:format_table()
   "  2. content
   "  3. trailing
   if l:content_len == 0
-    let l:cursor_type = 'trailing'
-    let l:cursor_offset = l:cell_offset
-  elseif l:cell_offset < l:leading_len
-    let l:cursor_type = 'leading'
-  elseif l:cell_offset < l:leading_len + l:content_len
-    let l:cursor_type = 'content'
-    let l:cursor_offset = l:cell_offset - l:leading_len
+    let l:cursor_area = 'trailing'
+    let l:cursor_offset_in_area = l:cursor_offset_from_leading
+  elseif l:cursor_offset_from_leading < l:leading_len
+    let l:cursor_area = 'leading'
+  elseif l:cursor_offset_from_leading < l:leading_len + l:content_len
+    let l:cursor_area = 'content'
+    let l:cursor_offset_in_area = l:cursor_offset_from_leading - l:leading_len
   else
-    let l:cursor_type = 'trailing'
-    let l:cursor_offset = l:cell_offset
+    let l:cursor_area = 'trailing'
+    let l:cursor_offset_in_area = l:cursor_offset_from_leading
           \ - l:leading_len - l:content_len
   endif
 
@@ -508,35 +508,35 @@ function! s:format_table()
   let l:formatted_cell_info =
         \ s:get_table_cell_info(l:formatted_line, l:cell_info.cell_idx)
 
-  if l:cursor_type ==# 'leading'
-    let l:target_offset = l:formatted_cell_info.content_offset
-  elseif l:cursor_type ==# 'content'
-    let l:target_offset = l:formatted_cell_info.content_offset
+  if l:cursor_area ==# 'leading'
+    let l:cursor_offset_in_formatted_cell = strlen(l:formatted_cell_info.leading_str)
+  elseif l:cursor_area ==# 'content'
+    let l:cursor_offset_in_formatted_cell = strlen(l:formatted_cell_info.leading_str)
           \ + min([
-          \   l:cursor_offset,
+          \   l:cursor_offset_in_area,
           \   max([0, s:to_idx(strlen(l:formatted_cell_info.content_str))]),
           \ ])
   else
-    let l:target_trailing_len = strlen(l:formatted_cell_info.trailing_str)
-    let l:target_content_len = strlen(l:formatted_cell_info.content_str)
+    let l:formatted_trailing_len = strlen(l:formatted_cell_info.trailing_str)
+    let l:formatted_content_len = strlen(l:formatted_cell_info.content_str)
 
-    if l:target_trailing_len <= s:MD_MARKER_SPACE_LEN
-      let l:target_offset = l:formatted_cell_info.content_offset
-            \ + max([0, s:to_idx(l:target_content_len)])
+    if l:formatted_trailing_len <= s:MD_MARKER_SPACE_LEN
+      let l:cursor_offset_in_formatted_cell = strlen(l:formatted_cell_info.leading_str)
+            \ + max([0, s:to_idx(l:formatted_content_len)])
     else
-      let l:target_offset = l:formatted_cell_info.content_offset
-            \ + l:target_content_len
-            \ + min([l:cursor_offset, s:prev(s:to_idx(l:target_trailing_len))])
+      let l:cursor_offset_in_formatted_cell = strlen(l:formatted_cell_info.leading_str)
+            \ + l:formatted_content_len
+            \ + min([l:cursor_offset_in_area, s:prev(s:to_idx(l:formatted_trailing_len))])
     endif
   endif
 
-  let l:target_col = l:formatted_cell_info.left_pipe_col
+  let l:formatted_cursor_col = l:formatted_cell_info.left_pipe_col
   if !l:is_pipe
-    let l:target_col += l:target_offset
+    let l:formatted_cursor_col = s:next(l:formatted_cursor_col) + l:cursor_offset_in_formatted_cell
   endif
 
   call setline(l:start_lnum, l:formatted)
-  call cursor(l:lnum, l:target_col)
+  call cursor(l:lnum, l:formatted_cursor_col)
 endfunction
 
 " s:get_table_cursor_cell_info() {{{4
@@ -572,13 +572,15 @@ function! s:get_table_cell_info(line, cell_idx) abort
         \   strlen(l:cell_str) - strlen(l:leading_str) - strlen(l:trailing_str),
         \ ]),
         \ )
+  if strlen(l:content_str) == 0
+    let l:leading_str = 0
+  endif
 
   return {
         \ 'left_pipe_col': l:left_pipe_col,
         \ 'right_pipe_col': l:right_pipe_col,
         \ 'cell_idx': a:cell_idx,
         \ 'leading_str': l:leading_str,
-        \ 'content_offset': strlen('|' . l:leading_str),
         \ 'content_str': l:content_str,
         \ 'trailing_str': l:trailing_str,
         \ }
