@@ -1138,7 +1138,7 @@ function! s:get_adjacent_table_cell_position(lnum, col, direction) abort
   let l:current_cell_idx = s:to_idx(l:cell_count)
 
   for l:i in range(l:cell_count)
-    if a:col <= l:boundary_cols[s:next(l:i)]
+    if a:col < l:boundary_cols[s:next(l:i)]
       let l:current_cell_idx = l:i
       break
     endif
@@ -1173,19 +1173,22 @@ function! s:get_adjacent_table_cell_position(lnum, col, direction) abort
 
   " Move the cursor to the beginning of the target cell.
   let l:target_row_info = l:table_row_infos[l:target_row_idx]
-  let l:boundary_cols = l:target_row_info.boundary_cols
-  let l:cell_start_col = s:next(l:boundary_cols[l:target_cell_idx])
-  let l:cell_end_col = l:boundary_cols[s:next(l:target_cell_idx)]
-  let l:text = strpart(
-        \ getline(l:target_row_info.lnum),
-        \ s:to_byte_idx(l:cell_start_col),
-        \ l:cell_end_col - l:cell_start_col,
-        \ )
-  let l:leading_whitespace = matchend(l:text, '^\s*')
-  let l:cursor_col = l:cell_start_col + l:leading_whitespace
+  let l:line = getline(l:target_row_info.lnum)
+  let l:cell_info = s:get_table_cell_info(l:line, l:target_cell_idx)
+  let l:trailing_len = strlen(l:cell_info.trailing_str)
 
-  if l:cell_end_col <= l:cursor_col
-    let l:cursor_col = l:cell_start_col
+  if empty(l:cell_info.content_str)
+    if l:trailing_len == s:MD_MARKER_SPACE_LEN
+      let l:cursor_col = s:next(l:cell_info.left_pipe_col)
+    elseif l:trailing_len > s:MD_MARKER_SPACE_LEN
+      let l:cursor_col = s:next(l:cell_info.left_pipe_col)
+            \ + s:MD_MARKER_SPACE_LEN
+    else
+      let l:cursor_col = l:cell_info.left_pipe_col
+    endif
+  else
+    let l:cursor_col = s:next(l:cell_info.left_pipe_col)
+          \ + strlen(l:cell_info.leading_str)
   endif
 
   return [l:target_row_info.lnum, l:cursor_col]
