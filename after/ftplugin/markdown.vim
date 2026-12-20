@@ -509,9 +509,9 @@ function! s:format_table()
         \ s:get_table_cell_info(l:formatted_line, l:cell_info.cell_idx)
 
   if l:cursor_type ==# 'leading'
-    let l:target_offset = strlen(l:formatted_cell_info.leading_str)
+    let l:target_offset = l:formatted_cell_info.content_offset
   elseif l:cursor_type ==# 'content'
-    let l:target_offset = strlen(l:formatted_cell_info.leading_str)
+    let l:target_offset = l:formatted_cell_info.content_offset
           \ + min([
           \   l:cursor_offset,
           \   max([0, s:to_idx(strlen(l:formatted_cell_info.content_str))]),
@@ -521,10 +521,10 @@ function! s:format_table()
     let l:target_content_len = strlen(l:formatted_cell_info.content_str)
 
     if l:target_trailing_len <= s:MD_MARKER_SPACE_LEN
-      let l:target_offset = strlen(l:formatted_cell_info.leading_str)
+      let l:target_offset = l:formatted_cell_info.content_offset
             \ + max([0, s:to_idx(l:target_content_len)])
     else
-      let l:target_offset = strlen(l:formatted_cell_info.leading_str)
+      let l:target_offset = l:formatted_cell_info.content_offset
             \ + l:target_content_len
             \ + min([l:cursor_offset, s:prev(s:to_idx(l:target_trailing_len))])
     endif
@@ -578,6 +578,7 @@ function! s:get_table_cell_info(line, cell_idx) abort
         \ 'right_pipe_col': l:right_pipe_col,
         \ 'cell_idx': a:cell_idx,
         \ 'leading_str': l:leading_str,
+        \ 'content_offset': strlen(l:leading_str),
         \ 'content_str': l:content_str,
         \ 'trailing_str': l:trailing_str,
         \ }
