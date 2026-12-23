@@ -125,6 +125,12 @@ if get(g:, 'markdown_assist_enable_default_mappings', 1)
   xmap <buffer> [mda-it]w <Plug>(mda-italic-wrap)
   nmap <buffer> [mda-it]u <Plug>(mda-italic-unwrap)
 
+  nmap [mda]s [mda-st]
+  xmap [mda]s [mda-st]
+  nmap <buffer> [mda-st]w <Plug>(mda-strikethrough-wrap)
+  xmap <buffer> [mda-st]w <Plug>(mda-strikethrough-wrap)
+  nmap <buffer> [mda-st]u <Plug>(mda-strikethrough-unwrap)
+
   nmap [mda]w [mda-wr]
   nmap <buffer> [mda-wr]u <Plug>(mda-wrapper-unwrap)
 
@@ -2657,11 +2663,42 @@ endfunction
 
 nnoremap <silent> <Plug>(mda-italic-unwrap) :<C-u>call <SID>md_italic_unwrap()<CR>
 
+" 6.5 Strikethrough {{{2
+" feat: strikethrough text wrapping (normal/visual mode) {{{3
+" constants {{{4
+let s:MD_EMPHASIS_STRIKETHROUGH = {
+      \ 'start': '~~',
+      \ 'end': '~~',
+      \ }
+
+" s:md_strikethrough_wrap_in_normal_mode() {{{4
+function! s:md_strikethrough_wrap_in_normal_mode(type) abort
+  call s:wrap_text_in_normal_mode(a:type, s:MD_EMPHASIS_STRIKETHROUGH)
+endfunction
+
+nnoremap <silent> <Plug>(mda-strikethrough-wrap) :<C-u>set operatorfunc=<SID>md_strikethrough_wrap_in_normal_mode<CR>g@
+
+" s:md_strikethrough_wrap_in_visual_mode() {{{4
+function! s:md_strikethrough_wrap_in_visual_mode() abort
+  call s:wrap_text_in_visual_mode(s:MD_EMPHASIS_STRIKETHROUGH)
+endfunction
+
+xnoremap <silent> <Plug>(mda-strikethrough-wrap) :<C-u>call <SID>md_strikethrough_wrap_in_visual_mode()<CR>
+
+" feat: strikethrough text unwrapping (normal mode) {{{3
+" s:md_strikethrough_unwrap() {{{4
+function! s:md_strikethrough_unwrap() abort
+  call s:unwrap_wrappers([s:MD_EMPHASIS_STRIKETHROUGH])
+endfunction
+
+nnoremap <silent> <Plug>(mda-strikethrough-unwrap) :<C-u>call <SID>md_strikethrough_unwrap()<CR>
+
 " feat: nearest Markdown wrapper unwrapping (normal mode) {{{3
 " constants {{{4
 const s:MD_UNWRAP_WRAPPERS = [
       \ s:MD_EMPHASIS_BOLD,
       \ s:MD_EMPHASIS_ITALIC,
+      \ s:MD_EMPHASIS_STRIKETHROUGH,
       \ s:MD_CODE_SPAN,
       \ ]
 
