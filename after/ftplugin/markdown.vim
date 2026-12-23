@@ -14,116 +14,141 @@ if get(g:, 'markdown_assist_enable_default_mappings', 1)
   nmap <Leader>m [mda]
   xmap <Leader>m [mda]
 
-  nmap <buffer> [mda]hi <Plug>(mda-heading-insert)
-  nmap <buffer> [mda]hu <Plug>(mda-heading-unwrap)
-  nmap <buffer> [mda]hd <Plug>(mda-heading-delete)
+  nmap [mda]h [mda-hd]
+  nmap <buffer> [mda-hd]i <Plug>(mda-heading-insert)
+  nmap <buffer> [mda-hd]u <Plug>(mda-heading-unwrap)
+  nmap <buffer> [mda-hd]d <Plug>(mda-heading-delete)
 
-  nmap <buffer> [mda]fw <Plug>(mda-fenced-code-wrap)
-  xmap <buffer> [mda]fw <Plug>(mda-fenced-code-wrap)
+  nmap [mda]f [mda-fc]
+  xmap [mda]f [mda-fc]
+  nmap <buffer> [mda-fc]w <Plug>(mda-fenced-code-wrap)
+  xmap <buffer> [mda-fc]w <Plug>(mda-fenced-code-wrap)
 
-  nmap <buffer> [mda]ri <Plug>(mda-link-ref-insert)
-  xmap <buffer> [mda]ri <Plug>(mda-link-ref-insert)
+  nmap [mda]r [mda-lr]
+  nmap <buffer> [mda-lr]i <Plug>(mda-link-ref-insert)
+  xmap <buffer> [mda-lr]i <Plug>(mda-link-ref-insert)
 
-  nmap <buffer> [mda]tw <Plug>(mda-table-wrap)
-  xmap <buffer> [mda]tw <Plug>(mda-table-wrap)
-  nmap <buffer> [mda]tf <Plug>(mda-table-format)
-  nmap <buffer> [mda]tI <Plug>(mda-table-add-column-left)
-  nmap <buffer> [mda]tA <Plug>(mda-table-add-column-right)
-  nmap <buffer> [mda]tyy <Plug>(mda-table-yank-column)
-  nmap <buffer> [mda]tP <Plug>(mda-table-paste-column-left)
-  nmap <buffer> [mda]tp <Plug>(mda-table-paste-column-right)
-  nmap <buffer> [mda]tdd <Plug>(mda-table-delete-column)
-  nmap <buffer> [mda]ti <Plug>(mda-table-insert-cell)
-  nmap <buffer> [mda]tx <Plug>(mda-table-delete-cell)
+  nmap [mda]t [mda-tb]
+  xmap [mda]t [mda-tb]
+  nmap <buffer> [mda-tb]w <Plug>(mda-table-wrap)
+  xmap <buffer> [mda-tb]w <Plug>(mda-table-wrap)
+  nmap <buffer> [mda-tb]f <Plug>(mda-table-format)
+  nmap <buffer> [mda-tb]I <Plug>(mda-table-add-column-left)
+  nmap <buffer> [mda-tb]A <Plug>(mda-table-add-column-right)
+  nmap <buffer> [mda-tb]yy <Plug>(mda-table-yank-column)
+  nmap <buffer> [mda-tb]P <Plug>(mda-table-paste-column-left)
+  nmap <buffer> [mda-tb]p <Plug>(mda-table-paste-column-right)
+  nmap <buffer> [mda-tb]dd <Plug>(mda-table-delete-column)
+  nmap <buffer> [mda-tb]i <Plug>(mda-table-insert-cell)
+  nmap <buffer> [mda-tb]x <Plug>(mda-table-delete-cell)
   nmap <buffer> <S-Tab> <Plug>(mda-table-move-cursor-left)
   nmap <buffer> <Tab> <Plug>(mda-table-move-cursor-right)
 
-  nmap <buffer> [mda]qi <Plug>(mda-quote-insert)
-  xmap <buffer> [mda]qi <Plug>(mda-quote-insert)
-  nmap <buffer> [mda]qf <Plug>(mda-quote-format)
-  xmap <buffer> [mda]qf <Plug>(mda-quote-format)
-  nmap <buffer> [mda]qu <Plug>(mda-quote-unwrap)
-  xmap <buffer> [mda]qu <Plug>(mda-quote-unwrap)
-  nmap <buffer> [mda]qd <Plug>(mda-quote-delete)
-  xmap <buffer> [mda]qd <Plug>(mda-quote-delete)
+  nmap [mda]q [mda-qt]
+  xmap [mda]q [mda-qt]
+  nmap <buffer> [mda-qt]i <Plug>(mda-quote-insert)
+  xmap <buffer> [mda-qt]i <Plug>(mda-quote-insert)
+  nmap <buffer> [mda-qt]f <Plug>(mda-quote-format)
+  xmap <buffer> [mda-qt]f <Plug>(mda-quote-format)
+  nmap <buffer> [mda-qt]u <Plug>(mda-quote-unwrap)
+  xmap <buffer> [mda-qt]u <Plug>(mda-quote-unwrap)
+  nmap <buffer> [mda-qt]d <Plug>(mda-quote-delete)
+  xmap <buffer> [mda-qt]d <Plug>(mda-quote-delete)
 
-  nmap <buffer> [mda]ui <Plug>(mda-bullet-insert)
-  xmap <buffer> [mda]ui <Plug>(mda-bullet-insert)
-  xmap <buffer> [mda]uI <Plug>(mda-bullet-insert-recursive)
-  nmap <buffer> [mda]uF <Plug>(mda-bullet-format-dash)
-  xmap <buffer> [mda]uf <Plug>(mda-bullet-format)
-  xmap <buffer> [mda]uF <Plug>(mda-bullet-format-dash)
-  nmap <buffer> [mda]ud <Plug>(mda-bullet-delete)
-  xmap <buffer> [mda]ud <Plug>(mda-bullet-delete)
+  nmap [mda]u [mda-bl]
+  xmap [mda]u [mda-bl]
+  nmap <buffer> [mda-bl]i <Plug>(mda-bullet-insert)
+  xmap <buffer> [mda-bl]i <Plug>(mda-bullet-insert)
+  xmap <buffer> [mda-bl]I <Plug>(mda-bullet-insert-recursive)
+  nmap <buffer> [mda-bl]F <Plug>(mda-bullet-format-dash)
+  xmap <buffer> [mda-bl]f <Plug>(mda-bullet-format)
+  xmap <buffer> [mda-bl]F <Plug>(mda-bullet-format-dash)
+  nmap <buffer> [mda-bl]d <Plug>(mda-bullet-delete)
+  xmap <buffer> [mda-bl]d <Plug>(mda-bullet-delete)
   " Unwrap is currently an alias for delete.
-  nmap <buffer> [mda]uu <Plug>(mda-bullet-delete)
-  xmap <buffer> [mda]uu <Plug>(mda-bullet-delete)
+  nmap <buffer> [mda-bl]u <Plug>(mda-bullet-delete)
+  xmap <buffer> [mda-bl]u <Plug>(mda-bullet-delete)
 
   imap <buffer> <CR> <Plug>(mda-list-continue-prev)
   nmap <buffer> o <Plug>(mda-list-continue-prev)
   nmap <buffer> O <Plug>(mda-list-continue-next)
 
-  nmap <buffer> [mda]oi <Plug>(mda-ordered-insert)
-  xmap <buffer> [mda]oi <Plug>(mda-ordered-insert)
-  xmap <buffer> [mda]oI <Plug>(mda-ordered-insert-recursive)
-  nmap <buffer> [mda]oF <Plug>(mda-ordered-format-dot)
-  xmap <buffer> [mda]of <Plug>(mda-ordered-format)
-  xmap <buffer> [mda]oF <Plug>(mda-ordered-format-dot)
-  xmap <buffer> [mda]on <Plug>(mda-ordered-renumber-keep)
-  xmap <buffer> [mda]oN <Plug>(mda-ordered-renumber-one)
-  nmap <buffer> [mda]od <Plug>(mda-ordered-delete)
-  xmap <buffer> [mda]od <Plug>(mda-ordered-delete)
+  nmap [mda]o [mda-ol]
+  xmap [mda]o [mda-ol]
+  nmap <buffer> [mda-ol]i <Plug>(mda-ordered-insert)
+  xmap <buffer> [mda-ol]i <Plug>(mda-ordered-insert)
+  xmap <buffer> [mda-ol]I <Plug>(mda-ordered-insert-recursive)
+  nmap <buffer> [mda-ol]F <Plug>(mda-ordered-format-dot)
+  xmap <buffer> [mda-ol]f <Plug>(mda-ordered-format)
+  xmap <buffer> [mda-ol]F <Plug>(mda-ordered-format-dot)
+  xmap <buffer> [mda-ol]n <Plug>(mda-ordered-renumber-keep)
+  xmap <buffer> [mda-ol]N <Plug>(mda-ordered-renumber-one)
+  nmap <buffer> [mda-ol]d <Plug>(mda-ordered-delete)
+  xmap <buffer> [mda-ol]d <Plug>(mda-ordered-delete)
   " Unwrap is currently an alias for delete.
-  nmap <buffer> [mda]ou <Plug>(mda-ordered-delete)
-  xmap <buffer> [mda]ou <Plug>(mda-ordered-delete)
+  nmap <buffer> [mda-ol]u <Plug>(mda-ordered-delete)
+  xmap <buffer> [mda-ol]u <Plug>(mda-ordered-delete)
 
-  nmap <buffer> [mda]ki <Plug>(mda-task-insert)
-  xmap <buffer> [mda]ki <Plug>(mda-task-insert)
-  xmap <buffer> [mda]kI <Plug>(mda-task-insert-recursive)
-  nmap <buffer> [mda]kk <Plug>(mda-task-done)
-  xmap <buffer> [mda]kk <Plug>(mda-task-done)
-  nmap <buffer> [mda]k<Space> <Plug>(mda-task-undone)
-  xmap <buffer> [mda]k<Space> <Plug>(mda-task-undone)
-  nmap <buffer> [mda]kt <Plug>(mda-task-toggle)
-  xmap <buffer> [mda]kt <Plug>(mda-task-toggle)
-  nmap <buffer> [mda]ks <Plug>(mda-task-sort)
-  nmap <buffer> [mda]kS <Plug>(mda-task-sort-recursive)
-  nmap <buffer> [mda]ku <Plug>(mda-task-unwrap)
-  xmap <buffer> [mda]ku <Plug>(mda-task-unwrap)
-  nmap <buffer> [mda]kd <Plug>(mda-task-delete)
-  xmap <buffer> [mda]kd <Plug>(mda-task-delete)
+  nmap [mda]k [mda-tl]
+  xmap [mda]k [mda-tl]
+  nmap <buffer> [mda-tl]i <Plug>(mda-task-insert)
+  xmap <buffer> [mda-tl]i <Plug>(mda-task-insert)
+  xmap <buffer> [mda-tl]I <Plug>(mda-task-insert-recursive)
+  nmap <buffer> [mda-tl]k <Plug>(mda-task-done)
+  xmap <buffer> [mda-tl]k <Plug>(mda-task-done)
+  nmap <buffer> [mda-tl]<Space> <Plug>(mda-task-undone)
+  xmap <buffer> [mda-tl]<Space> <Plug>(mda-task-undone)
+  nmap <buffer> [mda-tl]t <Plug>(mda-task-toggle)
+  xmap <buffer> [mda-tl]t <Plug>(mda-task-toggle)
+  nmap <buffer> [mda-tl]s <Plug>(mda-task-sort)
+  nmap <buffer> [mda-tl]S <Plug>(mda-task-sort-recursive)
+  nmap <buffer> [mda-tl]u <Plug>(mda-task-unwrap)
+  xmap <buffer> [mda-tl]u <Plug>(mda-task-unwrap)
+  nmap <buffer> [mda-tl]d <Plug>(mda-task-delete)
+  xmap <buffer> [mda-tl]d <Plug>(mda-task-delete)
 
-  nmap <buffer> [mda]cw <Plug>(mda-code-wrap)
-  xmap <buffer> [mda]cw <Plug>(mda-code-wrap)
-  nmap <buffer> [mda]cu <Plug>(mda-code-unwrap)
+  nmap [mda]c [mda-cd]
+  xmap [mda]c [mda-cd]
+  nmap <buffer> [mda-cd]w <Plug>(mda-code-wrap)
+  xmap <buffer> [mda-cd]w <Plug>(mda-code-wrap)
+  nmap <buffer> [mda-cd]u <Plug>(mda-code-unwrap)
 
-  nmap <buffer> [mda]bw <Plug>(mda-bold-wrap)
-  xmap <buffer> [mda]bw <Plug>(mda-bold-wrap)
-  nmap <buffer> [mda]bu <Plug>(mda-bold-unwrap)
+  nmap [mda]b [mda-bd]
+  xmap [mda]b [mda-bd]
+  nmap <buffer> [mda-bd]w <Plug>(mda-bold-wrap)
+  xmap <buffer> [mda-bd]w <Plug>(mda-bold-wrap)
+  nmap <buffer> [mda-bd]u <Plug>(mda-bold-unwrap)
 
-  nmap <buffer> [mda]iw <Plug>(mda-italic-wrap)
-  xmap <buffer> [mda]iw <Plug>(mda-italic-wrap)
-  nmap <buffer> [mda]iu <Plug>(mda-italic-unwrap)
+  nmap [mda]i [mda-it]
+  xmap [mda]i [mda-it]
+  nmap <buffer> [mda-it]w <Plug>(mda-italic-wrap)
+  xmap <buffer> [mda-it]w <Plug>(mda-italic-wrap)
+  nmap <buffer> [mda-it]u <Plug>(mda-italic-unwrap)
 
-  nmap <buffer> [mda]wu <Plug>(mda-wrapper-unwrap)
+  nmap [mda]w [mda-wr]
+  nmap <buffer> [mda-wr]u <Plug>(mda-wrapper-unwrap)
 
+  nmap [mda]n [mda-ln]
+  xmap [mda]n [mda-ln]
   " nmap <buffer> <Leader>mai <Plug>(mda-link-clip-no-title-before)
   " nmap <buffer> <Leader>maa <Plug>(mda-link-clip-no-title-after)
-  nmap <buffer> [mda]ai <Plug>(mda-link-clip-title-before)
-  nmap <buffer> [mda]aa <Plug>(mda-link-clip-title-after)
+  nmap <buffer> [mda-ln]i <Plug>(mda-link-clip-title-before)
+  nmap <buffer> [mda-ln]a <Plug>(mda-link-clip-title-after)
   " nmap <buffer> <Leader>mapp <Plug>(mda-link-reg-no-title-before)
   " nmap <buffer> <Leader>maPP <Plug>(mda-link-reg-no-title-after)
-  nmap <buffer> [mda]ap <Plug>(mda-link-reg-title-before)
-  nmap <buffer> [mda]aP <Plug>(mda-link-reg-title-after)
-  nmap <buffer> [mda]aw <Plug>(mda-link-replace-no-title)
-  xmap <buffer> [mda]aw <Plug>(mda-link-replace-no-title)
-  nmap <buffer> [mda]ar <Plug>(mda-link-replace-title)
-  xmap <buffer> [mda]ar <Plug>(mda-link-replace-title)
+  nmap <buffer> [mda-ln]P <Plug>(mda-link-reg-title-before)
+  nmap <buffer> [mda-ln]p <Plug>(mda-link-reg-title-after)
+  nmap <buffer> [mda-ln]w <Plug>(mda-link-replace-no-title)
+  xmap <buffer> [mda-ln]w <Plug>(mda-link-replace-no-title)
+  nmap <buffer> [mda-ln]r <Plug>(mda-link-replace-title)
+  xmap <buffer> [mda-ln]r <Plug>(mda-link-replace-title)
 
-  nmap <buffer> [mda]xw <Plug>(mda-link-text-wrap)
-  xmap <buffer> [mda]xw <Plug>(mda-link-text-wrap)
-  nmap <buffer> [mda]xW <Plug>(mda-link-text-wrap-url)
-  xmap <buffer> [mda]xW <Plug>(mda-link-text-wrap-url)
+  nmap [mda]x [mda-lt]
+  xmap [mda]x [mda-lt]
+  nmap <buffer> [mda-lt]w <Plug>(mda-link-text-wrap)
+  xmap <buffer> [mda-lt]w <Plug>(mda-link-text-wrap)
+  nmap <buffer> [mda-lt]W <Plug>(mda-link-text-wrap-url)
+  xmap <buffer> [mda-lt]W <Plug>(mda-link-text-wrap-url)
 endif
 
 " Local options {{{1
