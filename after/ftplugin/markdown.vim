@@ -97,9 +97,9 @@ if get(g:, 'markdown_assist_enable_default_mappings', 1)
   xmap <buffer> [mda]cw <Plug>(mda-code-wrap)
   nmap <buffer> [mda]cu <Plug>(mda-code-unwrap)
 
-  nmap <buffer> [mda]sw <Plug>(mda-strong-wrap)
-  xmap <buffer> [mda]sw <Plug>(mda-strong-wrap)
-  nmap <buffer> [mda]su <Plug>(mda-strong-unwrap)
+  nmap <buffer> [mda]bw <Plug>(mda-strong-wrap)
+  xmap <buffer> [mda]bw <Plug>(mda-strong-wrap)
+  nmap <buffer> [mda]bu <Plug>(mda-strong-unwrap)
 
   nmap <buffer> [mda]iw <Plug>(mda-italic-wrap)
   xmap <buffer> [mda]iw <Plug>(mda-italic-wrap)
