@@ -97,9 +97,9 @@ if get(g:, 'markdown_assist_enable_default_mappings', 1)
   xmap <buffer> [mda]cw <Plug>(mda-code-wrap)
   nmap <buffer> [mda]cu <Plug>(mda-code-unwrap)
 
-  nmap <buffer> [mda]bw <Plug>(mda-strong-wrap)
-  xmap <buffer> [mda]bw <Plug>(mda-strong-wrap)
-  nmap <buffer> [mda]bu <Plug>(mda-strong-unwrap)
+  nmap <buffer> [mda]bw <Plug>(mda-bold-wrap)
+  xmap <buffer> [mda]bw <Plug>(mda-bold-wrap)
+  nmap <buffer> [mda]bu <Plug>(mda-bold-unwrap)
 
   nmap <buffer> [mda]iw <Plug>(mda-italic-wrap)
   xmap <buffer> [mda]iw <Plug>(mda-italic-wrap)
@@ -2574,34 +2574,34 @@ function! s:unwrap_wrappers(wrappers) abort
 endfunction
 
 " 6.4 Emphasis and strong emphasis {{{2
-" feat: strong text wrapping (normal/visual mode) {{{3
+" feat: bold text wrapping (normal/visual mode) {{{3
 " constants {{{4
-let s:MD_EMPHASIS_STRONG = {
+let s:MD_EMPHASIS_BOLD = {
       \ 'start': '**',
       \ 'end': '**',
       \ }
 
-" s:md_strong_wrap_in_normal_mode() {{{4
-function! s:md_strong_wrap_in_normal_mode(type) abort
-  call s:wrap_text_in_normal_mode(a:type, s:MD_EMPHASIS_STRONG)
+" s:md_bold_wrap_in_normal_mode() {{{4
+function! s:md_bold_wrap_in_normal_mode(type) abort
+  call s:wrap_text_in_normal_mode(a:type, s:MD_EMPHASIS_BOLD)
 endfunction
 
-nnoremap <silent> <Plug>(mda-strong-wrap) :<C-u>set operatorfunc=<SID>md_strong_wrap_in_normal_mode<CR>g@
+nnoremap <silent> <Plug>(mda-bold-wrap) :<C-u>set operatorfunc=<SID>md_bold_wrap_in_normal_mode<CR>g@
 
-" s:md_strong_wrap_in_visual_mode() {{{4
-function! s:md_strong_wrap_in_visual_mode() abort
-  call s:wrap_text_in_visual_mode(s:MD_EMPHASIS_STRONG)
+" s:md_bold_wrap_in_visual_mode() {{{4
+function! s:md_bold_wrap_in_visual_mode() abort
+  call s:wrap_text_in_visual_mode(s:MD_EMPHASIS_BOLD)
 endfunction
 
-xnoremap <silent> <Plug>(mda-strong-wrap) :<C-u>call <SID>md_strong_wrap_in_visual_mode()<CR>
+xnoremap <silent> <Plug>(mda-bold-wrap) :<C-u>call <SID>md_bold_wrap_in_visual_mode()<CR>
 
-" feat: strong text unwrapping (normal mode) {{{3
-" s:md_strong_unwrap() {{{4
-function! s:md_strong_unwrap() abort
-  call s:unwrap_wrappers([s:MD_EMPHASIS_STRONG])
+" feat: bold text unwrapping (normal mode) {{{3
+" s:md_bold_unwrap() {{{4
+function! s:md_bold_unwrap() abort
+  call s:unwrap_wrappers([s:MD_EMPHASIS_BOLD])
 endfunction
 
-nnoremap <silent> <Plug>(mda-strong-unwrap) :<C-u>call <SID>md_strong_unwrap()<CR>
+nnoremap <silent> <Plug>(mda-bold-unwrap) :<C-u>call <SID>md_bold_unwrap()<CR>
 
 " feat: italic text wrapping (normal/visual mode) {{{3
 " constants {{{4
@@ -2635,7 +2635,7 @@ nnoremap <silent> <Plug>(mda-italic-unwrap) :<C-u>call <SID>md_italic_unwrap()<C
 " feat: nearest Markdown wrapper unwrapping (normal mode) {{{3
 " constants {{{4
 const s:MD_UNWRAP_WRAPPERS = [
-      \ s:MD_EMPHASIS_STRONG,
+      \ s:MD_EMPHASIS_BOLD,
       \ s:MD_EMPHASIS_ITALIC,
       \ s:MD_CODE_SPAN,
       \ ]
