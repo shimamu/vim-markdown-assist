@@ -155,6 +155,9 @@ if get(g:, 'markdown_assist_enable_default_mappings', 1)
   xmap <buffer> [mda-lt]w <Plug>(mda-link-text-wrap)
   nmap <buffer> [mda-lt]W <Plug>(mda-link-text-wrap-url)
   xmap <buffer> [mda-lt]W <Plug>(mda-link-text-wrap-url)
+
+  nmap [mda]a [mda-al]
+  nmap <buffer> [mda-al]w <Plug>(mda-auto-link-wrap)
 endif
 
 " Local options {{{1
@@ -3074,6 +3077,27 @@ function! s:md_link_wrap_link_text_with_url_in_visual_mode() abort
 endfunction
 
 xnoremap <silent> <Plug>(mda-link-text-wrap-url) :<C-u>call <SID>md_link_wrap_link_text_with_url_in_visual_mode()<CR>
+
+" 6.8Autolinks {{{2
+" feat: url wrapping under cursor (normal mode) {{{3
+" s:md_auto_link_wrap() {{{4
+function! s:md_auto_link_wrap() abort
+  let l:parts = s:split_line_at_url_under_cursor()
+
+  if empty(l:parts)
+    return
+  endif
+
+  let l:lnum = line('.')
+  let l:line = l:parts.prefix . '<' . l:parts.url . '>' . l:parts.suffix
+
+  call setline(l:lnum, l:line)
+
+  let l:col = s:next(col('.'))
+  call cursor(l:lnum, l:col)
+endfunction
+
+nnoremap <silent> <Plug>(mda-auto-link-wrap) :<C-u>call <SID>md_auto_link_wrap()<CR>
 
 " Utility functions {{{1
 " Definitions {{{2
