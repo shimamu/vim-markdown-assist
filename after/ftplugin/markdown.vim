@@ -3078,7 +3078,7 @@ endfunction
 
 xnoremap <silent> <Plug>(mda-link-text-wrap-url) :<C-u>call <SID>md_link_wrap_link_text_with_url_in_visual_mode()<CR>
 
-" 6.8Autolinks {{{2
+" 6.8 Autolinks {{{2
 " feat: url wrapping under cursor (normal mode) {{{3
 " s:md_auto_link_wrap() {{{4
 function! s:md_auto_link_wrap() abort
