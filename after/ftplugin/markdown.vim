@@ -156,6 +156,15 @@ if get(g:, 'markdown_assist_enable_default_mappings', 1)
   nmap <buffer> [mda-lt]W <Plug>(mda-link-text-wrap-url)
   xmap <buffer> [mda-lt]W <Plug>(mda-link-text-wrap-url)
 
+  nmap [mda]m [mda-im]
+  xmap [mda]m [mda-im]
+  nmap <buffer> [mda-im]i <Plug>(mda-img-clip-before)
+  nmap <buffer> [mda-im]a <Plug>(mda-img-clip-after)
+  nmap <buffer> [mda-im]P <Plug>(mda-img-reg-before)
+  nmap <buffer> [mda-im]p <Plug>(mda-img-reg-after)
+  nmap <buffer> [mda-im]w <Plug>(mda-img-replace)
+  xmap <buffer> [mda-im]w <Plug>(mda-img-replace)
+
   nmap [mda]a [mda-al]
   nmap <buffer> [mda-al]w <Plug>(mda-auto-link-wrap)
 endif
@@ -2715,36 +2724,40 @@ nnoremap <silent> <Plug>(mda-wrapper-unwrap) :<C-u>call <SID>md_wrapper_unwrap()
 " 6.6 Links {{{2
 " feat: link insertion (clipboard, without title, before cursor) (normal mode) {{{3
 " constants {{{4
+let s:MD_LINK = 'link'
+let s:MD_IMAGE = 'image'
 let s:FROM_CLIPBOARD = 'clipboard'
 let s:FROM_REGISTER = 'register'
 let s:WITH_TITLE = 'with_title'
 let s:AFTER_CURSOR = 'after_cursor'
 
-" s:md_link_insert() {{{4
-function! s:md_link_insert(source, title_option, cursor_position) abort
-  let l:with_title = a:title_option ==# s:WITH_TITLE
+" s:md_link_or_img_insert() {{{4
+function! s:md_link_or_img_insert(type, source, title_option, cursor_position) abort
+  let l:with_title = a:type ==# s:MD_LINK
+        \ && a:title_option ==# s:WITH_TITLE
   let l:after_cursor = a:cursor_position ==# s:AFTER_CURSOR
 
-  call s:insert_link_from_source(a:source, l:with_title, l:after_cursor)
+  call s:insert_link_or_img_from_source(
+        \ a:type, a:source, l:with_title, l:after_cursor)
 endfunction
 
-nnoremap <silent> <Plug>(mda-link-clip-no-title-before) :<C-u>call <SID>md_link_insert('clipboard', 'without_title', 'before_cursor')<CR>
+nnoremap <silent> <Plug>(mda-link-clip-no-title-before) :<C-u>call <SID>md_link_or_img_insert('link', 'clipboard', 'without_title', 'before_cursor')<CR>
 
-" s:insert_link_from_source() {{{4
-function! s:insert_link_from_source(source, with_title, after_cursor) abort
+" s:insert_link_or_img_from_source() {{{4
+function! s:insert_link_or_img_from_source(type, source, with_title, after_cursor) abort
   if a:source ==# s:FROM_CLIPBOARD
     let l:url = s:get_clipboard_url()
   elseif a:source ==# s:FROM_REGISTER
     let l:url = s:get_register_url(v:register)
   else
-    throw 'insert_link_from_source: unsupported source: ' . a:source
+    throw 'insert_link_or_img_from_source: unsupported source: ' . a:source
   endif
 
   let l:title = a:with_title && !empty(l:url)
         \ ? s:get_url_title(l:url)
         \ : ''
 
-  call s:insert_link(l:url, l:title, a:after_cursor)
+  call s:insert_link_or_img(a:type, l:url, l:title, a:after_cursor)
 endfunction
 
 " s:get_clipboard_url() {{{4
@@ -2808,21 +2821,23 @@ function! s:get_url_title(url)
   endtry
 endfunction
 
-" s:insert_link() {{{4
-function! s:insert_link(url, title, after_cursor) abort
-  let l:link = s:create_link(a:url, a:title)
+" s:insert_link_or_img() {{{4
+function! s:insert_link_or_img(type, url, title, after_cursor) abort
+  let l:link_or_img = s:create_link_or_img(a:type, a:url, a:title)
   let l:line = getline('.')
   let l:col = col('.') + (a:after_cursor ? 1 : 0)
 
-  call setline('.', s:insert_text_at(l:line, l:link, l:col))
+  call setline('.', s:insert_text_at(l:line, l:link_or_img, l:col))
 
   " Move cursor to the end of the link text
   call cursor(line('.'), s:next(l:col + strlen(a:title)))
 endfunction
 
-" s:create_link() {{{4
-function! s:create_link(url, title) abort
-  return '[' . a:title . '](' . a:url . ')'
+" s:create_link_or_img() {{{4
+function! s:create_link_or_img(type, url, title) abort
+  let l:prefix = a:type ==# s:MD_IMAGE ? '!' : ''
+
+  return l:prefix . '[' . a:title . '](' . a:url . ')'
 endfunction
 
 " s:insert_text_at() {{{4
@@ -2833,50 +2848,54 @@ endfunction
 
 " feat: link insertion (clipboard, without title, after cursor) (normal mode) {{{3
 " mappings {{{4
-nnoremap <silent> <Plug>(mda-link-clip-no-title-after) :<C-u>call <SID>md_link_insert('clipboard', 'without_title', 'after_cursor')<CR>
+nnoremap <silent> <Plug>(mda-link-clip-no-title-after) :<C-u>call <SID>md_link_or_img_insert('link', 'clipboard', 'without_title', 'after_cursor')<CR>
 
 " feat: link insertion (clipboard, with title, before cursor) (normal mode) {{{3
 " mappings {{{4
-nnoremap <silent> <Plug>(mda-link-clip-title-before) :<C-u>call <SID>md_link_insert('clipboard', 'with_title', 'before_cursor')<CR>
+nnoremap <silent> <Plug>(mda-link-clip-title-before) :<C-u>call <SID>md_link_or_img_insert('link', 'clipboard', 'with_title', 'before_cursor')<CR>
 
 " feat: link insertion (clipboard, with title, after cursor) (normal mode) {{{3
 " mappings {{{4
-nnoremap <silent> <Plug>(mda-link-clip-title-after) :<C-u>call <SID>md_link_insert('clipboard', 'with_title', 'after_cursor')<CR>
+nnoremap <silent> <Plug>(mda-link-clip-title-after) :<C-u>call <SID>md_link_or_img_insert('link', 'clipboard', 'with_title', 'after_cursor')<CR>
 
 " feat: link insertion (register, without title, before cursor) (normal mode) {{{3
 " mappings {{{4
-nnoremap <silent> <Plug>(mda-link-reg-no-title-before) :<C-u>call <SID>md_link_insert('register', 'without_title', 'before_cursor')<CR>
+nnoremap <silent> <Plug>(mda-link-reg-no-title-before) :<C-u>call <SID>md_link_or_img_insert('link', 'register', 'without_title', 'before_cursor')<CR>
 
 " feat: link insertion (register, without title, after cursor) (normal mode) {{{3
 " mappings {{{4
-nnoremap <silent> <Plug>(mda-link-reg-no-title-after) :<C-u>call <SID>md_link_insert('register', 'without_title', 'after_cursor')<CR>
+nnoremap <silent> <Plug>(mda-link-reg-no-title-after) :<C-u>call <SID>md_link_or_img_insert('link', 'register', 'without_title', 'after_cursor')<CR>
 
 " feat: link insertion (register, with title, before cursor) (normal mode) {{{3
 " mappings {{{4
-nnoremap <silent> <Plug>(mda-link-reg-title-before) :<C-u>call <SID>md_link_insert('register', 'with_title', 'before_cursor')<CR>
+nnoremap <silent> <Plug>(mda-link-reg-title-before) :<C-u>call <SID>md_link_or_img_insert('link', 'register', 'with_title', 'before_cursor')<CR>
 
 " feat: link insertion (register, with title, after cursor) (normal mode) {{{3
 " mappings {{{4
-nnoremap <silent> <Plug>(mda-link-reg-title-after) :<C-u>call <SID>md_link_insert('register', 'with_title', 'after_cursor')<CR>
+nnoremap <silent> <Plug>(mda-link-reg-title-after) :<C-u>call <SID>md_link_or_img_insert('link', 'register', 'with_title', 'after_cursor')<CR>
 
 " feat: link replacement of URL under cursor (without title) (normal mode) {{{3
-" s:md_link_replace_url_under_cursor() {{{4
-function! s:md_link_replace_url_under_cursor(title_option) abort
-  let l:with_title = a:title_option ==# s:WITH_TITLE
-  call s:replace_url_with_link_under_cursor(l:with_title)
+" s:md_link_or_img_replace_url_under_cursor() {{{4
+function! s:md_link_or_img_replace_url_under_cursor(type, title_option) abort
+  let l:with_title = a:type ==# s:MD_LINK
+        \ && a:title_option ==# s:WITH_TITLE
+
+  call s:replace_url_with_link_or_img_under_cursor(
+        \ a:type, l:with_title)
 endfunction
 
-nnoremap <silent> <Plug>(mda-link-replace-no-title) :<C-u>call <SID>md_link_replace_url_under_cursor('without_title')<CR>
+nnoremap <silent> <Plug>(mda-link-replace-no-title) :<C-u>call <SID>md_link_or_img_replace_url_under_cursor('link', 'without_title')<CR>
 
-" s:replace_url_with_link_under_cursor() {{{4
-function! s:replace_url_with_link_under_cursor(with_title) abort
+" s:replace_url_with_link_or_img_under_cursor() {{{4
+function! s:replace_url_with_link_or_img_under_cursor(type, with_title) abort
   let l:parts = s:split_line_at_url_under_cursor()
 
   if empty(l:parts)
     return
   endif
 
-  call s:replace_url_with_link(line('.'), l:parts, a:with_title)
+  call s:replace_url_with_link_or_img(
+        \ line('.'), l:parts, a:type, a:with_title)
 endfunction
 
 " s:split_line_at_url_under_cursor() {{{4
@@ -2904,11 +2923,11 @@ function! s:split_line_at_url_under_cursor() abort
         \ }
 endfunction
 
-" s:replace_url_with_link() {{{4
-function! s:replace_url_with_link(lnum, parts, with_title) abort
+" s:replace_url_with_link_or_img() {{{4
+function! s:replace_url_with_link_or_img(lnum, parts, type, with_title) abort
   let l:title = a:with_title ? s:get_url_title(a:parts.url) : ''
-  let l:link = s:create_link(a:parts.url, l:title)
-  let l:line = a:parts.prefix . l:link . a:parts.suffix
+  let l:link_or_img = s:create_link_or_img(a:type, a:parts.url, l:title)
+  let l:line = a:parts.prefix . l:link_or_img . a:parts.suffix
 
   call setline(a:lnum, l:line)
 
@@ -2919,29 +2938,33 @@ endfunction
 
 " feat: link replacement of URL under cursor (with title) (normal mode) {{{3
 " mappings {{{4
-nnoremap <silent> <Plug>(mda-link-replace-title) :<C-u>call <SID>md_link_replace_url_under_cursor('with_title')<CR>
+nnoremap <silent> <Plug>(mda-link-replace-title) :<C-u>call <SID>md_link_or_img_replace_url_under_cursor('link', 'with_title')<CR>
 
 " feat: link replacement of selected URL (without title) (visual mode) {{{3
-" s:md_link_replace_selected_url() {{{4
-function! s:md_link_replace_selected_url(title_option) abort
-  let l:with_title = a:title_option ==# s:WITH_TITLE
+" s:md_link_or_img_replace_selected_url() {{{4
+function! s:md_link_or_img_replace_selected_url(type, title_option) abort
+  let l:with_title = a:type ==# s:MD_LINK
+        \ && a:title_option ==# s:WITH_TITLE
   let l:start_pos = getpos("'<")
   let l:end_pos = getpos("'>")
   let l:mode = visualmode()
 
   if l:mode ==# "\<C-V>"
-    call s:replace_selected_block_urls_with_links(l:start_pos, l:end_pos, l:with_title)
+    call s:replace_selected_block_urls_with_link_or_imgs(
+          \ l:start_pos, l:end_pos, a:type, l:with_title)
   elseif l:mode ==# 'V'
-    call s:replace_selected_line_urls_with_links(l:start_pos, l:end_pos, l:with_title)
+    call s:replace_selected_line_urls_with_link_or_imgs(
+          \ l:start_pos, l:end_pos, a:type, l:with_title)
   else
-    call s:replace_selected_url_with_link(l:start_pos, l:end_pos, l:with_title)
+    call s:replace_selected_url_with_link_or_img(
+          \ l:start_pos, l:end_pos, a:type, l:with_title)
   endif
 endfunction
 
-xnoremap <silent> <Plug>(mda-link-replace-no-title) :<C-u>call <SID>md_link_replace_selected_url('without_title')<CR>
+xnoremap <silent> <Plug>(mda-link-replace-no-title) :<C-u>call <SID>md_link_or_img_replace_selected_url('link', 'without_title')<CR>
 
-" s:replace_selected_block_urls_with_links() {{{4
-function! s:replace_selected_block_urls_with_links(start_pos, end_pos, with_title) abort
+" s:replace_selected_block_urls_with_link_or_imgs() {{{4
+function! s:replace_selected_block_urls_with_link_or_imgs(start_pos, end_pos, type, with_title) abort
   let l:start_col = min([a:start_pos[2], a:end_pos[2]])
   let l:end_col = max([a:start_pos[2], a:end_pos[2]])
 
@@ -2960,12 +2983,13 @@ function! s:replace_selected_block_urls_with_links(start_pos, end_pos, with_titl
           \ 'suffix': strpart(l:line, l:end_col),
           \ }
 
-    call s:replace_url_with_link(l:lnum, l:parts, a:with_title)
+    call s:replace_url_with_link_or_img(
+          \ l:lnum, l:parts, a:type, a:with_title)
   endfor
 endfunction
 
-" s:replace_selected_line_urls_with_links() {{{4
-function! s:replace_selected_line_urls_with_links(start_pos, end_pos, with_title) abort
+" s:replace_selected_line_urls_with_link_or_imgs() {{{4
+function! s:replace_selected_line_urls_with_link_or_imgs(start_pos, end_pos, type, with_title) abort
   for l:lnum in range(a:start_pos[1], a:end_pos[1])
     let l:line = getline(l:lnum)
     let l:url = trim(l:line)
@@ -2980,19 +3004,21 @@ function! s:replace_selected_line_urls_with_links(start_pos, end_pos, with_title
           \ 'suffix': '',
           \ }
 
-    call s:replace_url_with_link(l:lnum, l:parts, a:with_title)
+    call s:replace_url_with_link_or_img(
+          \ l:lnum, l:parts, a:type, a:with_title)
   endfor
 endfunction
 
-" s:replace_selected_url_with_link() {{{4
-function! s:replace_selected_url_with_link(start_pos, end_pos, with_title) abort
+" s:replace_selected_url_with_link_or_img() {{{4
+function! s:replace_selected_url_with_link_or_img(start_pos, end_pos, type, with_title) abort
   let l:parts = s:get_selected_url(a:start_pos, a:end_pos)
 
   if empty(l:parts)
     return
   endif
 
-  call s:replace_url_with_link(a:start_pos[1], l:parts, a:with_title)
+  call s:replace_url_with_link_or_img(
+        \ a:start_pos[1], l:parts, a:type, a:with_title)
 endfunction
 
 " s:get_selected_url() {{{4
@@ -3022,7 +3048,7 @@ endfunction
 
 " feat: link replacement of selected URL (with title) (visual mode) {{{3
 " mappings {{{4
-xnoremap <silent> <Plug>(mda-link-replace-title) :<C-u>call <SID>md_link_replace_selected_url('with_title')<CR>
+xnoremap <silent> <Plug>(mda-link-replace-title) :<C-u>call <SID>md_link_or_img_replace_selected_url('link', 'with_title')<CR>
 
 " feat: link text wrapping (normal mode) {{{3
 " s:md_link_wrap_link_text_in_normal_mode() {{{4
@@ -3077,6 +3103,29 @@ function! s:md_link_wrap_link_text_with_url_in_visual_mode() abort
 endfunction
 
 xnoremap <silent> <Plug>(mda-link-text-wrap-url) :<C-u>call <SID>md_link_wrap_link_text_with_url_in_visual_mode()<CR>
+
+" 6.7 Images {{{2
+" feat: image insertion (clipboard, without title, before cursor) (normal mode) {{{3
+" mappings {{{4
+nnoremap <silent> <Plug>(mda-img-clip-before) :<C-u>call <SID>md_link_or_img_insert('image', 'clipboard', 'without_title', 'before_cursor')<CR>
+
+" feat: image insertion (clipboard, without title, after cursor) (normal mode) {{{3
+" mappings {{{4
+nnoremap <silent> <Plug>(mda-img-clip-after) :<C-u>call <SID>md_link_or_img_insert('image', 'clipboard', 'without_title', 'after_cursor')<CR>
+
+" feat: image insertion (register, without title, before cursor) (normal mode) {{{3
+" mappings {{{4
+nnoremap <silent> <Plug>(mda-img-reg-before) :<C-u>call <SID>md_link_or_img_insert('image', 'register', 'without_title', 'before_cursor')<CR>
+
+" feat: image insertion (register, without title, after cursor) (normal mode) {{{3
+" mappings {{{4
+nnoremap <silent> <Plug>(mda-img-reg-after) :<C-u>call <SID>md_link_or_img_insert('image', 'register', 'without_title', 'after_cursor')<CR>
+
+" feat: image replacement of URL under cursor (without title) (normal mode) {{{3
+nnoremap <silent> <Plug>(mda-img-replace) :<C-u>call <SID>md_link_or_img_replace_url_under_cursor('image', 'without_title')<CR>
+
+" feat: image replacement of selected URL (without title) (visual mode) {{{3
+xnoremap <silent> <Plug>(mda-img-replace) :<C-u>call <SID>md_link_or_img_replace_selected_url('image', 'without_title')<CR>
 
 " 6.8 Autolinks {{{2
 " feat: url wrapping under cursor (normal mode) {{{3
