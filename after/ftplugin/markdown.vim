@@ -2911,7 +2911,7 @@ endfunction
 
 " feat: link replacement of URL under cursor (with title) (normal mode) {{{3
 " mappings {{{4
-nnoremap <silent> <Plug>(mda-link-replace-title) :<C-u>call <SID>md_link_or_img_replace_url_under_cursor('link', 'with_title')<CR>
+nnoremap <silent> <Plug>(mda-link-replace-title) :<C-u>call <SID>md_link_replace_url_under_cursor('with_title')<CR>
 
 " feat: link replacement of selected destination (without title) (visual mode) {{{3
 " s:md_link_or_img_replace_selected_destination() {{{4
