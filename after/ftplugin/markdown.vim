@@ -2763,14 +2763,14 @@ endfunction
 " s:get_clipboard_text() {{{4
 function! s:get_clipboard_text()
   if executable('wl-paste')
-    let l:url = system('wl-paste --no-newline')
+    let l:text = system('wl-paste --no-newline')
   elseif has('clipboard')
-    let l:url = getreg('+')
+    let l:text = getreg('+')
   else
     return ''
   endif
 
-  return trim(l:url)
+  return trim(l:text)
 endfunction
 
 " s:get_register_text() {{{4
