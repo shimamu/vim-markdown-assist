@@ -2861,7 +2861,7 @@ function! s:md_link_replace_url_under_cursor(title_option) abort
   endif
 
   call s:replace_destination_with_link(
-        \ line('.'), l:parts, l:with_title)
+        \ l:with_title, line('.'), l:parts)
 endfunction
 
 nnoremap <silent> <Plug>(mda-link-replace-no-title) :<C-u>call <SID>md_link_replace_url_under_cursor('without_title')<CR>
@@ -2897,7 +2897,7 @@ function! s:find_url(text) abort
 endfunction
 
 " s:replace_destination_with_link() {{{4
-function! s:replace_destination_with_link(lnum, parts, with_title) abort
+function! s:replace_destination_with_link(with_title, lnum, parts) abort
   let l:title = a:with_title ? s:get_url_title(a:parts.url) : ''
   let l:link = s:create_markdown_link(a:parts.url, l:title)
   let l:line = a:parts.prefix . l:link . a:parts.suffix
@@ -2953,7 +2953,7 @@ function! s:replace_selected_block_urls_with_link_or_imgs(start_pos, end_pos, ty
           \ }
 
     call s:replace_destination_with_link(
-          \ l:lnum, l:parts, a:with_title)
+          \ a:with_title, l:lnum, l:parts)
   endfor
 endfunction
 
@@ -2970,7 +2970,7 @@ function! s:replace_selected_line_urls_with_link_or_imgs(start_pos, end_pos, typ
           \ }
 
     call s:replace_destination_with_link(
-          \ l:lnum, l:parts, a:with_title)
+          \ a:with_title, l:lnum, l:parts)
   endfor
 endfunction
 
@@ -2983,7 +2983,7 @@ function! s:replace_selected_url_with_link_or_img(start_pos, end_pos, type, with
   endif
 
   call s:replace_destination_with_link(
-        \ a:start_pos[1], l:parts, a:with_title)
+        \ a:with_title, a:start_pos[1], l:parts)
 endfunction
 
 " s:get_selected_url() {{{4
