@@ -2850,28 +2850,21 @@ nnoremap <silent> <Plug>(mda-link-reg-title-before) :<C-u>call <SID>md_link_inse
 nnoremap <silent> <Plug>(mda-link-reg-title-after) :<C-u>call <SID>md_link_insert('register', 'with_title', 'after_cursor')<CR>
 
 " feat: link replacement of URL under cursor (without title) (normal mode) {{{3
-" s:md_link_or_img_replace_url_under_cursor() {{{4
-function! s:md_link_or_img_replace_url_under_cursor(type, title_option) abort
-  let l:with_title = a:type ==# s:MD_LINK
-        \ && a:title_option ==# s:WITH_TITLE
+" s:md_link_replace_url_under_cursor() {{{4
+function! s:md_link_replace_url_under_cursor(title_option) abort
+  let l:with_title = a:title_option ==# s:WITH_TITLE
 
-  call s:replace_url_with_link_or_img_under_cursor(
-        \ a:type, l:with_title)
-endfunction
-
-nnoremap <silent> <Plug>(mda-link-replace-no-title) :<C-u>call <SID>md_link_or_img_replace_url_under_cursor('link', 'without_title')<CR>
-
-" s:replace_url_with_link_or_img_under_cursor() {{{4
-function! s:replace_url_with_link_or_img_under_cursor(type, with_title) abort
   let l:parts = s:split_line_at_url_under_cursor()
 
   if empty(l:parts)
     return
   endif
 
-  call s:replace_url_with_link_or_img(
-        \ line('.'), l:parts, a:type, a:with_title)
+  call s:replace_destination_with_link(
+        \ line('.'), l:parts, l:with_title)
 endfunction
+
+nnoremap <silent> <Plug>(mda-link-replace-no-title) :<C-u>call <SID>md_link_replace_url_under_cursor('without_title')<CR>
 
 " s:split_line_at_url_under_cursor() {{{4
 function! s:split_line_at_url_under_cursor() abort
@@ -2903,11 +2896,11 @@ function! s:find_url(text) abort
   return matchstrpos(a:text, '\vhttps?://[A-Za-z0-9._~:/?#\[\]@!$&''()*+,;=%-]+')
 endfunction
 
-" s:replace_url_with_link_or_img() {{{4
-function! s:replace_url_with_link_or_img(lnum, parts, type, with_title) abort
+" s:replace_destination_with_link() {{{4
+function! s:replace_destination_with_link(lnum, parts, with_title) abort
   let l:title = a:with_title ? s:get_url_title(a:parts.url) : ''
-  let l:link_or_img = s:create_link_or_img(a:type, a:parts.url, l:title)
-  let l:line = a:parts.prefix . l:link_or_img . a:parts.suffix
+  let l:link = s:create_markdown_link(a:parts.url, l:title)
+  let l:line = a:parts.prefix . l:link . a:parts.suffix
 
   call setline(a:lnum, l:line)
 
@@ -2959,8 +2952,8 @@ function! s:replace_selected_block_urls_with_link_or_imgs(start_pos, end_pos, ty
           \ 'suffix': strpart(l:line, l:end_col),
           \ }
 
-    call s:replace_url_with_link_or_img(
-          \ l:lnum, l:parts, a:type, a:with_title)
+    call s:replace_destination_with_link(
+          \ l:lnum, l:parts, a:with_title)
   endfor
 endfunction
 
@@ -2976,8 +2969,8 @@ function! s:replace_selected_line_urls_with_link_or_imgs(start_pos, end_pos, typ
           \ 'suffix': '',
           \ }
 
-    call s:replace_url_with_link_or_img(
-          \ l:lnum, l:parts, a:type, a:with_title)
+    call s:replace_destination_with_link(
+          \ l:lnum, l:parts, a:with_title)
   endfor
 endfunction
 
@@ -2989,8 +2982,8 @@ function! s:replace_selected_url_with_link_or_img(start_pos, end_pos, type, with
     return
   endif
 
-  call s:replace_url_with_link_or_img(
-        \ a:start_pos[1], l:parts, a:type, a:with_title)
+  call s:replace_destination_with_link(
+        \ a:start_pos[1], l:parts, a:with_title)
 endfunction
 
 " s:get_selected_url() {{{4
@@ -3108,7 +3101,30 @@ nnoremap <silent> <Plug>(mda-img-reg-before) :<C-u>call <SID>md_image_insert('re
 nnoremap <silent> <Plug>(mda-img-reg-after) :<C-u>call <SID>md_image_insert('register', 'after_cursor')<CR>
 
 " feat: image replacement of URL under cursor (without title) (normal mode) {{{3
-nnoremap <silent> <Plug>(mda-img-replace) :<C-u>call <SID>md_link_or_img_replace_url_under_cursor('image', 'without_title')<CR>
+function! s:md_image_replace_url_under_cursor() abort
+  let l:parts = s:split_line_at_url_under_cursor()
+
+  if empty(l:parts)
+    return
+  endif
+
+  call s:replace_destination_with_image(
+        \ line('.'), l:parts)
+endfunction
+
+nnoremap <silent> <Plug>(mda-img-replace) :<C-u>call <SID>md_image_replace_url_under_cursor()<CR>
+
+" s:replace_destination_with_image() {{{4
+function! s:replace_destination_with_image(lnum, parts) abort
+  let l:image = s:create_markdown_image(a:parts.url)
+  let l:line = a:parts.prefix . l:image . a:parts.suffix
+
+  call setline(a:lnum, l:line)
+
+  " Move cursor to the end of the link text
+  let l:col = strlen(a:parts.prefix) + 3
+  call cursor(a:lnum, l:col)
+endfunction
 
 " feat: image replacement of selected destination (without title) (visual mode) {{{3
 xnoremap <silent> <Plug>(mda-img-replace) :<C-u>call <SID>md_link_or_img_replace_selected_destination('image', 'without_title')<CR>
