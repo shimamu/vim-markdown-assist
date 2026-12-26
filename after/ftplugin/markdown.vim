@@ -2729,10 +2729,11 @@ let s:MD_IMAGE = 'image'
 let s:FROM_CLIPBOARD = 'clipboard'
 let s:FROM_REGISTER = 'register'
 let s:WITH_TITLE = 'with_title'
+let s:NO_TITLE = 'no_title'
 let s:AFTER_CURSOR = 'after_cursor'
 
-" s:md_link_or_img_insert() {{{4
-function! s:md_link_or_img_insert(type, source, title_option, cursor_position) abort
+" s:md_link_insert() {{{4
+function! s:md_link_insert(type, source, title_option, cursor_position) abort
   let l:with_title = a:type ==# s:MD_LINK
         \ && a:title_option ==# s:WITH_TITLE
   let l:after_cursor = a:cursor_position ==# s:AFTER_CURSOR
@@ -2741,7 +2742,7 @@ function! s:md_link_or_img_insert(type, source, title_option, cursor_position) a
         \ a:type, a:source, l:with_title, l:after_cursor)
 endfunction
 
-nnoremap <silent> <Plug>(mda-link-clip-no-title-before) :<C-u>call <SID>md_link_or_img_insert('link', 'clipboard', 'without_title', 'before_cursor')<CR>
+nnoremap <silent> <Plug>(mda-link-clip-no-title-before) :<C-u>call <SID>md_link_insert('clipboard', 'without_title', 'before_cursor')<CR>
 
 " s:insert_link_or_img_from_source() {{{4
 function! s:insert_link_or_img_from_source(type, source, with_title, after_cursor) abort
@@ -2824,31 +2825,31 @@ endfunction
 
 " feat: link insertion (clipboard, without title, after cursor) (normal mode) {{{3
 " mappings {{{4
-nnoremap <silent> <Plug>(mda-link-clip-no-title-after) :<C-u>call <SID>md_link_or_img_insert('link', 'clipboard', 'without_title', 'after_cursor')<CR>
+nnoremap <silent> <Plug>(mda-link-clip-no-title-after) :<C-u>call <SID>md_link_insert('clipboard', 'without_title', 'after_cursor')<CR>
 
 " feat: link insertion (clipboard, with title, before cursor) (normal mode) {{{3
 " mappings {{{4
-nnoremap <silent> <Plug>(mda-link-clip-title-before) :<C-u>call <SID>md_link_or_img_insert('link', 'clipboard', 'with_title', 'before_cursor')<CR>
+nnoremap <silent> <Plug>(mda-link-clip-title-before) :<C-u>call <SID>md_link_insert('clipboard', 'with_title', 'before_cursor')<CR>
 
 " feat: link insertion (clipboard, with title, after cursor) (normal mode) {{{3
 " mappings {{{4
-nnoremap <silent> <Plug>(mda-link-clip-title-after) :<C-u>call <SID>md_link_or_img_insert('link', 'clipboard', 'with_title', 'after_cursor')<CR>
+nnoremap <silent> <Plug>(mda-link-clip-title-after) :<C-u>call <SID>md_link_insert('clipboard', 'with_title', 'after_cursor')<CR>
 
 " feat: link insertion (register, without title, before cursor) (normal mode) {{{3
 " mappings {{{4
-nnoremap <silent> <Plug>(mda-link-reg-no-title-before) :<C-u>call <SID>md_link_or_img_insert('link', 'register', 'without_title', 'before_cursor')<CR>
+nnoremap <silent> <Plug>(mda-link-reg-no-title-before) :<C-u>call <SID>md_link_insert('register', 'without_title', 'before_cursor')<CR>
 
 " feat: link insertion (register, without title, after cursor) (normal mode) {{{3
 " mappings {{{4
-nnoremap <silent> <Plug>(mda-link-reg-no-title-after) :<C-u>call <SID>md_link_or_img_insert('link', 'register', 'without_title', 'after_cursor')<CR>
+nnoremap <silent> <Plug>(mda-link-reg-no-title-after) :<C-u>call <SID>md_link_insert('register', 'without_title', 'after_cursor')<CR>
 
 " feat: link insertion (register, with title, before cursor) (normal mode) {{{3
 " mappings {{{4
-nnoremap <silent> <Plug>(mda-link-reg-title-before) :<C-u>call <SID>md_link_or_img_insert('link', 'register', 'with_title', 'before_cursor')<CR>
+nnoremap <silent> <Plug>(mda-link-reg-title-before) :<C-u>call <SID>md_link_insert('register', 'with_title', 'before_cursor')<CR>
 
 " feat: link insertion (register, with title, after cursor) (normal mode) {{{3
 " mappings {{{4
-nnoremap <silent> <Plug>(mda-link-reg-title-after) :<C-u>call <SID>md_link_or_img_insert('link', 'register', 'with_title', 'after_cursor')<CR>
+nnoremap <silent> <Plug>(mda-link-reg-title-after) :<C-u>call <SID>md_link_insert('register', 'with_title', 'after_cursor')<CR>
 
 " feat: link replacement of URL under cursor (without title) (normal mode) {{{3
 " s:md_link_or_img_replace_url_under_cursor() {{{4
@@ -3074,20 +3075,27 @@ xnoremap <silent> <Plug>(mda-link-text-wrap-url) :<C-u>call <SID>md_link_wrap_li
 
 " 6.7 Images {{{2
 " feat: image insertion (clipboard, without title, before cursor) (normal mode) {{{3
-" mappings {{{4
-nnoremap <silent> <Plug>(mda-img-clip-before) :<C-u>call <SID>md_link_or_img_insert('image', 'clipboard', 'without_title', 'before_cursor')<CR>
+" s:md_image_insert() {{{4
+function! s:md_image_insert(source, cursor_position) abort
+  let l:after_cursor = a:cursor_position ==# s:AFTER_CURSOR
+
+  call s:insert_link_or_img_from_source(
+        \ s:MD_IMAGE, a:source, s:NO_TITLE, l:after_cursor)
+endfunction
+
+nnoremap <silent> <Plug>(mda-img-clip-before) :<C-u>call <SID>md_image_insert('clipboard', 'before_cursor')<CR>
 
 " feat: image insertion (clipboard, without title, after cursor) (normal mode) {{{3
 " mappings {{{4
-nnoremap <silent> <Plug>(mda-img-clip-after) :<C-u>call <SID>md_link_or_img_insert('image', 'clipboard', 'without_title', 'after_cursor')<CR>
+nnoremap <silent> <Plug>(mda-img-clip-after) :<C-u>call <SID>md_image_insert('clipboard', 'after_cursor')<CR>
 
 " feat: image insertion (register, without title, before cursor) (normal mode) {{{3
 " mappings {{{4
-nnoremap <silent> <Plug>(mda-img-reg-before) :<C-u>call <SID>md_link_or_img_insert('image', 'register', 'without_title', 'before_cursor')<CR>
+nnoremap <silent> <Plug>(mda-img-reg-before) :<C-u>call <SID>md_image_insert('register', 'before_cursor')<CR>
 
 " feat: image insertion (register, without title, after cursor) (normal mode) {{{3
 " mappings {{{4
-nnoremap <silent> <Plug>(mda-img-reg-after) :<C-u>call <SID>md_link_or_img_insert('image', 'register', 'without_title', 'after_cursor')<CR>
+nnoremap <silent> <Plug>(mda-img-reg-after) :<C-u>call <SID>md_image_insert('register', 'after_cursor')<CR>
 
 " feat: image replacement of URL under cursor (without title) (normal mode) {{{3
 nnoremap <silent> <Plug>(mda-img-replace) :<C-u>call <SID>md_link_or_img_replace_url_under_cursor('image', 'without_title')<CR>
