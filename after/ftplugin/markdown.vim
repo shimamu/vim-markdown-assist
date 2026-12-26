@@ -2746,9 +2746,9 @@ nnoremap <silent> <Plug>(mda-link-clip-no-title-before) :<C-u>call <SID>md_link_
 " s:insert_link_or_img_from_source() {{{4
 function! s:insert_link_or_img_from_source(type, source, with_title, after_cursor) abort
   if a:source ==# s:FROM_CLIPBOARD
-    let l:url = s:get_clipboard_url()
+    let l:url = s:get_clipboard_text()
   elseif a:source ==# s:FROM_REGISTER
-    let l:url = s:get_register_url(v:register)
+    let l:url = s:get_register_text(v:register)
   else
     throw 'insert_link_or_img_from_source: unsupported source: ' . a:source
   endif
@@ -2760,8 +2760,8 @@ function! s:insert_link_or_img_from_source(type, source, with_title, after_curso
   call s:insert_link_or_img(a:type, l:url, l:title, a:after_cursor)
 endfunction
 
-" s:get_clipboard_url() {{{4
-function! s:get_clipboard_url()
+" s:get_clipboard_text() {{{4
+function! s:get_clipboard_text()
   if executable('wl-paste')
     let l:url = system('wl-paste --no-newline')
   elseif has('clipboard')
@@ -2773,8 +2773,8 @@ function! s:get_clipboard_url()
   return trim(l:url)
 endfunction
 
-" s:get_register_url() {{{4
-function! s:get_register_url(register) abort
+" s:get_register_text() {{{4
+function! s:get_register_text(register) abort
   return trim(getreg(a:register))
 endfunction
 
@@ -3034,7 +3034,7 @@ endfunction
 
 " s:create_link_wrapper() {{{4
 function! s:create_link_wrapper(with_url) abort
-  let l:url = a:with_url ? s:get_clipboard_url() : ''
+  let l:url = a:with_url ? s:get_clipboard_text() : ''
 
   return {
         \ 'start': '[',
