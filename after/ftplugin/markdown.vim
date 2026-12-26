@@ -2914,76 +2914,83 @@ endfunction
 nnoremap <silent> <Plug>(mda-link-replace-title) :<C-u>call <SID>md_link_replace_url_under_cursor('with_title')<CR>
 
 " feat: link replacement of selected destination (without title) (visual mode) {{{3
-" s:md_link_or_img_replace_selected_destination() {{{4
-function! s:md_link_or_img_replace_selected_destination(type, title_option) abort
-  let l:with_title = a:type ==# s:MD_LINK
-        \ && a:title_option ==# s:WITH_TITLE
+" s:md_link_replace_selected_destination() {{{4
+function! s:md_link_replace_selected_destination(title_option) abort
+  let l:with_title = a:title_option ==# s:WITH_TITLE
+  let l:Replace_func = function(
+        \ 's:replace_destination_with_link', [l:with_title])
+
+  call s:replace_selected_destinations(l:Replace_func)
+endfunction
+
+xnoremap <silent> <Plug>(mda-link-replace-no-title) :<C-u>call <SID>md_link_replace_selected_destination('without_title')<CR>
+
+" s:replace_selected_destinations() {{{4
+function! s:replace_selected_destinations(Replace_func) abort
   let l:start_pos = getpos("'<")
   let l:end_pos = getpos("'>")
   let l:mode = visualmode()
 
   if l:mode ==# "\<C-V>"
-    call s:replace_selected_block_urls_with_link_or_imgs(
-          \ l:start_pos, l:end_pos, a:type, l:with_title)
+    call s:replace_selected_block_destinations(
+          \ l:start_pos, l:end_pos, a:Replace_func)
   elseif l:mode ==# 'V'
-    call s:replace_selected_line_urls_with_link_or_imgs(
-          \ l:start_pos, l:end_pos, a:type, l:with_title)
+    call s:replace_selected_line_destinations(
+          \ l:start_pos, l:end_pos, a:Replace_func)
   else
-    call s:replace_selected_url_with_link_or_img(
-          \ l:start_pos, l:end_pos, a:type, l:with_title)
+    call s:replace_selected_destination(
+          \ l:start_pos, l:end_pos, a:Replace_func)
   endif
 endfunction
 
-xnoremap <silent> <Plug>(mda-link-replace-no-title) :<C-u>call <SID>md_link_or_img_replace_selected_destination('link', 'without_title')<CR>
-
-" s:replace_selected_block_urls_with_link_or_imgs() {{{4
-function! s:replace_selected_block_urls_with_link_or_imgs(start_pos, end_pos, type, with_title) abort
+" s:replace_selected_block_destinations() {{{4
+function! s:replace_selected_block_destinations(
+      \ start_pos, end_pos, Replace_func) abort
   let l:start_col = min([a:start_pos[2], a:end_pos[2]])
   let l:end_col = max([a:start_pos[2], a:end_pos[2]])
 
   for l:lnum in range(a:start_pos[1], a:end_pos[1])
     let l:line = getline(l:lnum)
 
-    let l:url = strpart(l:line, s:to_byte_idx(l:start_col), l:end_col - l:start_col + 1)
+    let l:destination = strpart(
+          \ l:line, s:to_byte_idx(l:start_col),
+          \ l:end_col - l:start_col + 1)
 
     let l:parts = {
           \ 'prefix': strpart(l:line, 0, s:prev(l:start_col)),
-          \ 'url': l:url,
+          \ 'url': l:destination,
           \ 'suffix': strpart(l:line, l:end_col),
           \ }
 
-    call s:replace_destination_with_link(
-          \ a:with_title, l:lnum, l:parts)
+    call call(a:Replace_func, [l:lnum, l:parts])
   endfor
 endfunction
 
-" s:replace_selected_line_urls_with_link_or_imgs() {{{4
-function! s:replace_selected_line_urls_with_link_or_imgs(start_pos, end_pos, type, with_title) abort
+" s:replace_selected_line_destinations() {{{4
+function! s:replace_selected_line_destinations(start_pos, end_pos, Replace_func) abort
   for l:lnum in range(a:start_pos[1], a:end_pos[1])
     let l:line = getline(l:lnum)
-    let l:url = trim(l:line)
+    let l:destination = trim(l:line)
 
     let l:parts = {
           \ 'prefix': strpart(l:line, 0, match(l:line, '\S')),
-          \ 'url': l:url,
+          \ 'url': l:destination,
           \ 'suffix': '',
           \ }
 
-    call s:replace_destination_with_link(
-          \ a:with_title, l:lnum, l:parts)
+    call call(a:Replace_func, [l:lnum, l:parts])
   endfor
 endfunction
 
-" s:replace_selected_url_with_link_or_img() {{{4
-function! s:replace_selected_url_with_link_or_img(start_pos, end_pos, type, with_title) abort
+" s:replace_selected_destination() {{{4
+function! s:replace_selected_destination(start_pos, end_pos, Replace_func) abort
   let l:parts = s:get_selected_url(a:start_pos, a:end_pos)
 
   if empty(l:parts)
     return
   endif
 
-  call s:replace_destination_with_link(
-        \ a:with_title, a:start_pos[1], l:parts)
+  call call(a:Replace_func, [a:start_pos[1], l:parts])
 endfunction
 
 " s:get_selected_url() {{{4
@@ -3008,7 +3015,7 @@ endfunction
 
 " feat: link replacement of selected destination (with title) (visual mode) {{{3
 " mappings {{{4
-xnoremap <silent> <Plug>(mda-link-replace-title) :<C-u>call <SID>md_link_or_img_replace_selected_destination('link', 'with_title')<CR>
+xnoremap <silent> <Plug>(mda-link-replace-title) :<C-u>call <SID>md_link_replace_selected_destination('with_title')<CR>
 
 " feat: link text wrapping (normal mode) {{{3
 " s:md_link_wrap_link_text_in_normal_mode() {{{4
@@ -3127,7 +3134,13 @@ function! s:replace_destination_with_image(lnum, parts) abort
 endfunction
 
 " feat: image replacement of selected destination (without title) (visual mode) {{{3
-xnoremap <silent> <Plug>(mda-img-replace) :<C-u>call <SID>md_link_or_img_replace_selected_destination('image', 'without_title')<CR>
+" s:md_image_replace_selected_destination() {{{4
+function! s:md_image_replace_selected_destination() abort
+  call s:replace_selected_destinations(
+        \ function('s:replace_destination_with_image'))
+endfunction
+
+xnoremap <silent> <Plug>(mda-img-replace) :<C-u>call <SID>md_image_replace_selected_destination()<CR>
 
 " 6.8 Autolinks {{{2
 " feat: url wrapping under cursor (normal mode) {{{3
