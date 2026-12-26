@@ -2770,36 +2770,12 @@ function! s:get_clipboard_url()
     return ''
   endif
 
-  let l:url = trim(l:url)
-
-  if !s:is_valid_url(l:url)
-    return ''
-  endif
-
-  return l:url
-endfunction
-
-" s:is_valid_url() {{{4
-function! s:is_valid_url(url) abort
-  let l:matches = s:find_url(a:url)
-
-  return l:matches[1] == 0 && l:matches[2] == strlen(a:url)
-endfunction
-
-" s:find_url() {{{4
-function! s:find_url(text) abort
-  return matchstrpos(a:text, '\vhttps?://[A-Za-z0-9._~:/?#\[\]@!$&''()*+,;=%-]+')
+  return trim(l:url)
 endfunction
 
 " s:get_register_url() {{{4
 function! s:get_register_url(register) abort
-  let l:url = trim(getreg(a:register))
-
-  if !s:is_valid_url(l:url)
-    return ''
-  endif
-
-  return l:url
+  return trim(getreg(a:register))
 endfunction
 
 " s:get_url_title() {{{4
@@ -2923,6 +2899,11 @@ function! s:split_line_at_url_under_cursor() abort
         \ }
 endfunction
 
+" s:find_url() {{{4
+function! s:find_url(text) abort
+  return matchstrpos(a:text, '\vhttps?://[A-Za-z0-9._~:/?#\[\]@!$&''()*+,;=%-]+')
+endfunction
+
 " s:replace_url_with_link_or_img() {{{4
 function! s:replace_url_with_link_or_img(lnum, parts, type, with_title) abort
   let l:title = a:with_title ? s:get_url_title(a:parts.url) : ''
@@ -2973,10 +2954,6 @@ function! s:replace_selected_block_urls_with_link_or_imgs(start_pos, end_pos, ty
 
     let l:url = strpart(l:line, s:to_byte_idx(l:start_col), l:end_col - l:start_col + 1)
 
-    if !s:is_valid_url(l:url)
-      continue
-    endif
-
     let l:parts = {
           \ 'prefix': strpart(l:line, 0, s:prev(l:start_col)),
           \ 'url': l:url,
@@ -2993,10 +2970,6 @@ function! s:replace_selected_line_urls_with_link_or_imgs(start_pos, end_pos, typ
   for l:lnum in range(a:start_pos[1], a:end_pos[1])
     let l:line = getline(l:lnum)
     let l:url = trim(l:line)
-
-    if !s:is_valid_url(l:url)
-      continue
-    endif
 
     let l:parts = {
           \ 'prefix': strpart(l:line, 0, match(l:line, '\S')),
@@ -3033,11 +3006,6 @@ function! s:get_selected_url(start_pos, end_pos) abort
   let l:end_col = a:end_pos[2]
 
   let l:url = strpart(l:line, s:to_byte_idx(l:start_col), l:end_col - l:start_col + 1)
-
-  " Check whether the selected text is a URL
-  if !s:is_valid_url(l:url)
-    return {}
-  endif
 
   return {
         \ 'prefix': strpart(l:line, 0, s:prev(l:start_col)),
