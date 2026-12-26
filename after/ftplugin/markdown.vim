@@ -2733,32 +2733,34 @@ let s:NO_TITLE = 'no_title'
 let s:AFTER_CURSOR = 'after_cursor'
 
 " s:md_link_insert() {{{4
-function! s:md_link_insert(type, source, title_option, cursor_position) abort
-  let l:with_title = a:type ==# s:MD_LINK
-        \ && a:title_option ==# s:WITH_TITLE
+function! s:md_link_insert(source, title_option, cursor_position) abort
+  let l:with_title = a:title_option ==# s:WITH_TITLE
   let l:after_cursor = a:cursor_position ==# s:AFTER_CURSOR
 
-  call s:insert_link_or_img_from_source(
-        \ a:type, a:source, l:with_title, l:after_cursor)
+  call s:insert_link_from_source(a:source, l:with_title, l:after_cursor)
 endfunction
 
 nnoremap <silent> <Plug>(mda-link-clip-no-title-before) :<C-u>call <SID>md_link_insert('clipboard', 'without_title', 'before_cursor')<CR>
 
-" s:insert_link_or_img_from_source() {{{4
-function! s:insert_link_or_img_from_source(type, source, with_title, after_cursor) abort
-  if a:source ==# s:FROM_CLIPBOARD
-    let l:destination = s:get_clipboard_text()
-  elseif a:source ==# s:FROM_REGISTER
-    let l:destination = s:get_register_text(v:register)
-  else
-    throw 'insert_link_or_img_from_source: unsupported source: ' . a:source
-  endif
-
+" s:insert_link_from_source() {{{4
+function! s:insert_link_from_source(source, with_title, after_cursor) abort
+  let l:destination = s:get_destination_from_source(a:source)
   let l:title = a:with_title && !empty(l:destination)
         \ ? s:get_url_title(l:destination)
         \ : ''
 
-  call s:insert_link_or_img(a:type, l:destination, l:title, a:after_cursor)
+  call s:insert_link_or_img(s:MD_LINK, l:destination, l:title, a:after_cursor)
+endfunction
+
+" s:get_destination_from_source() {{{4
+function! s:get_destination_from_source(source) abort
+  if a:source ==# s:FROM_CLIPBOARD
+    return s:get_clipboard_text()
+  elseif a:source ==# s:FROM_REGISTER
+    return s:get_register_text(v:register)
+  else
+    throw 'get_destination_from_source: unsupported source: ' . a:source
+  endif
 endfunction
 
 " s:get_clipboard_text() {{{4
@@ -3079,11 +3081,17 @@ xnoremap <silent> <Plug>(mda-link-text-wrap-url) :<C-u>call <SID>md_link_wrap_li
 function! s:md_image_insert(source, cursor_position) abort
   let l:after_cursor = a:cursor_position ==# s:AFTER_CURSOR
 
-  call s:insert_link_or_img_from_source(
-        \ s:MD_IMAGE, a:source, s:NO_TITLE, l:after_cursor)
+  call s:insert_image_from_source(a:source, l:after_cursor)
 endfunction
 
 nnoremap <silent> <Plug>(mda-img-clip-before) :<C-u>call <SID>md_image_insert('clipboard', 'before_cursor')<CR>
+
+" s:insert_image_from_source() {{{4
+function! s:insert_image_from_source(source, after_cursor) abort
+  let l:destination = s:get_destination_from_source(a:source)
+
+  call s:insert_link_or_img(s:MD_IMAGE, l:destination, '', a:after_cursor)
+endfunction
 
 " feat: image insertion (clipboard, without title, after cursor) (normal mode) {{{3
 " mappings {{{4
