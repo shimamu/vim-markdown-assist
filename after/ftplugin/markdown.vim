@@ -2746,18 +2746,18 @@ nnoremap <silent> <Plug>(mda-link-clip-no-title-before) :<C-u>call <SID>md_link_
 " s:insert_link_or_img_from_source() {{{4
 function! s:insert_link_or_img_from_source(type, source, with_title, after_cursor) abort
   if a:source ==# s:FROM_CLIPBOARD
-    let l:url = s:get_clipboard_text()
+    let l:destination = s:get_clipboard_text()
   elseif a:source ==# s:FROM_REGISTER
-    let l:url = s:get_register_text(v:register)
+    let l:destination = s:get_register_text(v:register)
   else
     throw 'insert_link_or_img_from_source: unsupported source: ' . a:source
   endif
 
-  let l:title = a:with_title && !empty(l:url)
-        \ ? s:get_url_title(l:url)
+  let l:title = a:with_title && !empty(l:destination)
+        \ ? s:get_url_title(l:destination)
         \ : ''
 
-  call s:insert_link_or_img(a:type, l:url, l:title, a:after_cursor)
+  call s:insert_link_or_img(a:type, l:destination, l:title, a:after_cursor)
 endfunction
 
 " s:get_clipboard_text() {{{4
@@ -2798,8 +2798,8 @@ function! s:get_url_title(url)
 endfunction
 
 " s:insert_link_or_img() {{{4
-function! s:insert_link_or_img(type, url, title, after_cursor) abort
-  let l:link_or_img = s:create_link_or_img(a:type, a:url, a:title)
+function! s:insert_link_or_img(type, destination, title, after_cursor) abort
+  let l:link_or_img = s:create_link_or_img(a:type, a:destination, a:title)
   let l:line = getline('.')
   let l:col = col('.') + (a:after_cursor ? 1 : 0)
 
@@ -2810,10 +2810,10 @@ function! s:insert_link_or_img(type, url, title, after_cursor) abort
 endfunction
 
 " s:create_link_or_img() {{{4
-function! s:create_link_or_img(type, url, title) abort
+function! s:create_link_or_img(type, destination, title) abort
   let l:prefix = a:type ==# s:MD_IMAGE ? '!' : ''
 
-  return l:prefix . '[' . a:title . '](' . a:url . ')'
+  return l:prefix . '[' . a:title . '](' . a:destination . ')'
 endfunction
 
 " s:insert_text_at() {{{4
@@ -2921,9 +2921,9 @@ endfunction
 " mappings {{{4
 nnoremap <silent> <Plug>(mda-link-replace-title) :<C-u>call <SID>md_link_or_img_replace_url_under_cursor('link', 'with_title')<CR>
 
-" feat: link replacement of selected URL (without title) (visual mode) {{{3
-" s:md_link_or_img_replace_selected_url() {{{4
-function! s:md_link_or_img_replace_selected_url(type, title_option) abort
+" feat: link replacement of selected destination (without title) (visual mode) {{{3
+" s:md_link_or_img_replace_selected_destination() {{{4
+function! s:md_link_or_img_replace_selected_destination(type, title_option) abort
   let l:with_title = a:type ==# s:MD_LINK
         \ && a:title_option ==# s:WITH_TITLE
   let l:start_pos = getpos("'<")
@@ -2942,7 +2942,7 @@ function! s:md_link_or_img_replace_selected_url(type, title_option) abort
   endif
 endfunction
 
-xnoremap <silent> <Plug>(mda-link-replace-no-title) :<C-u>call <SID>md_link_or_img_replace_selected_url('link', 'without_title')<CR>
+xnoremap <silent> <Plug>(mda-link-replace-no-title) :<C-u>call <SID>md_link_or_img_replace_selected_destination('link', 'without_title')<CR>
 
 " s:replace_selected_block_urls_with_link_or_imgs() {{{4
 function! s:replace_selected_block_urls_with_link_or_imgs(start_pos, end_pos, type, with_title) abort
@@ -3014,9 +3014,9 @@ function! s:get_selected_url(start_pos, end_pos) abort
         \ }
 endfunction
 
-" feat: link replacement of selected URL (with title) (visual mode) {{{3
+" feat: link replacement of selected destination (with title) (visual mode) {{{3
 " mappings {{{4
-xnoremap <silent> <Plug>(mda-link-replace-title) :<C-u>call <SID>md_link_or_img_replace_selected_url('link', 'with_title')<CR>
+xnoremap <silent> <Plug>(mda-link-replace-title) :<C-u>call <SID>md_link_or_img_replace_selected_destination('link', 'with_title')<CR>
 
 " feat: link text wrapping (normal mode) {{{3
 " s:md_link_wrap_link_text_in_normal_mode() {{{4
@@ -3092,8 +3092,8 @@ nnoremap <silent> <Plug>(mda-img-reg-after) :<C-u>call <SID>md_link_or_img_inser
 " feat: image replacement of URL under cursor (without title) (normal mode) {{{3
 nnoremap <silent> <Plug>(mda-img-replace) :<C-u>call <SID>md_link_or_img_replace_url_under_cursor('image', 'without_title')<CR>
 
-" feat: image replacement of selected URL (without title) (visual mode) {{{3
-xnoremap <silent> <Plug>(mda-img-replace) :<C-u>call <SID>md_link_or_img_replace_selected_url('image', 'without_title')<CR>
+" feat: image replacement of selected destination (without title) (visual mode) {{{3
+xnoremap <silent> <Plug>(mda-img-replace) :<C-u>call <SID>md_link_or_img_replace_selected_destination('image', 'without_title')<CR>
 
 " 6.8 Autolinks {{{2
 " feat: url wrapping under cursor (normal mode) {{{3
