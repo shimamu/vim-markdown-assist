@@ -2749,7 +2749,8 @@ function! s:insert_link_from_source(source, with_title, after_cursor) abort
         \ ? s:get_url_title(l:destination)
         \ : ''
 
-  call s:insert_link_or_img(s:MD_LINK, l:destination, l:title, a:after_cursor)
+  let l:link = s:create_markdown_link(l:destination, l:title)
+  call s:insert_text_at_cursor(l:link, a:after_cursor, strlen(l:title))
 endfunction
 
 " s:get_destination_from_source() {{{4
@@ -2800,29 +2801,24 @@ function! s:get_url_title(url)
   endtry
 endfunction
 
-" s:insert_link_or_img() {{{4
-function! s:insert_link_or_img(type, destination, title, after_cursor) abort
-  let l:link_or_img = s:create_link_or_img(a:type, a:destination, a:title)
+" s:create_markdown_link() {{{4
+function! s:create_markdown_link(destination, title) abort
+  return '[' . a:title . '](' . a:destination . ')'
+endfunction
+
+" s:insert_text_at_cursor() {{{4
+function! s:insert_text_at_cursor(text, after_cursor, cursor_offset) abort
   let l:line = getline('.')
   let l:col = col('.') + (a:after_cursor ? 1 : 0)
 
-  call setline('.', s:insert_text_at(l:line, l:link_or_img, l:col))
-
-  " Move cursor to the end of the link text
-  call cursor(line('.'), s:next(l:col + strlen(a:title)))
+  call setline('.', s:insert_text_into_string(l:line, a:text, l:col))
+  call cursor(line('.'), s:next(l:col + a:cursor_offset))
 endfunction
 
-" s:create_link_or_img() {{{4
-function! s:create_link_or_img(type, destination, title) abort
-  let l:prefix = a:type ==# s:MD_IMAGE ? '!' : ''
-
-  return l:prefix . '[' . a:title . '](' . a:destination . ')'
-endfunction
-
-" s:insert_text_at() {{{4
-function! s:insert_text_at(line, text, col) abort
-  return strpart(a:line, 0, s:prev(a:col))
-        \ . a:text . strpart(a:line, s:to_byte_idx(a:col))
+" s:insert_text_into_string() {{{4
+function! s:insert_text_into_string(string, text, col) abort
+  return strpart(a:string, 0, s:prev(a:col))
+        \ . a:text . strpart(a:string, s:to_byte_idx(a:col))
 endfunction
 
 " feat: link insertion (clipboard, without title, after cursor) (normal mode) {{{3
@@ -3090,7 +3086,13 @@ nnoremap <silent> <Plug>(mda-img-clip-before) :<C-u>call <SID>md_image_insert('c
 function! s:insert_image_from_source(source, after_cursor) abort
   let l:destination = s:get_destination_from_source(a:source)
 
-  call s:insert_link_or_img(s:MD_IMAGE, l:destination, '', a:after_cursor)
+  let l:image = s:create_markdown_image(l:destination)
+  call s:insert_text_at_cursor(l:image, a:after_cursor, 0)
+endfunction
+
+" s:create_markdown_image() {{{4
+function! s:create_markdown_image(destination) abort
+  return '!' . s:create_markdown_link(a:destination, '')
 endfunction
 
 " feat: image insertion (clipboard, without title, after cursor) (normal mode) {{{3
