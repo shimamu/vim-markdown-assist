@@ -144,10 +144,10 @@ if get(g:, 'markdown_assist_enable_default_mappings', 1)
   " nmap <buffer> <Leader>maPP <Plug>(mda-link-reg-no-title-after)
   nmap <buffer> [mda-ln]P <Plug>(mda-link-reg-title-before)
   nmap <buffer> [mda-ln]p <Plug>(mda-link-reg-title-after)
-  nmap <buffer> [mda-ln]w <Plug>(mda-link-replace-no-title)
-  xmap <buffer> [mda-ln]w <Plug>(mda-link-replace-no-title)
-  nmap <buffer> [mda-ln]r <Plug>(mda-link-replace-title)
-  xmap <buffer> [mda-ln]r <Plug>(mda-link-replace-title)
+  nmap <buffer> [mda-ln]W <Plug>(mda-link-wrap-auto)
+  xmap <buffer> [mda-ln]w <Plug>(mda-link-wrap)
+  nmap <buffer> [mda-ln]R <Plug>(mda-link-replace-auto)
+  xmap <buffer> [mda-ln]r <Plug>(mda-link-replace)
 
   nmap [mda]x [mda-lt]
   xmap [mda]x [mda-lt]
@@ -2849,9 +2849,9 @@ nnoremap <silent> <Plug>(mda-link-reg-title-before) :<C-u>call <SID>md_link_inse
 " mappings {{{4
 nnoremap <silent> <Plug>(mda-link-reg-title-after) :<C-u>call <SID>md_link_insert('register', 'with_title', 'after_cursor')<CR>
 
-" feat: link replacement of URL under cursor (without title) (normal mode) {{{3
-" s:md_link_replace_url_under_cursor() {{{4
-function! s:md_link_replace_url_under_cursor(title_option) abort
+" feat: link wrapping of destination under cursor (normal mode) {{{3
+" s:md_link_wrap_destination_under_cursor() {{{4
+function! s:md_link_wrap_destination_under_cursor(title_option) abort
   let l:with_title = a:title_option ==# s:WITH_TITLE
 
   let l:parts = s:split_line_at_url_under_cursor()
@@ -2864,7 +2864,7 @@ function! s:md_link_replace_url_under_cursor(title_option) abort
         \ l:with_title, line('.'), l:parts)
 endfunction
 
-nnoremap <silent> <Plug>(mda-link-replace-no-title) :<C-u>call <SID>md_link_replace_url_under_cursor('without_title')<CR>
+nnoremap <silent> <Plug>(mda-link-wrap-auto) :<C-u>call <SID>md_link_wrap_destination_under_cursor('without_title')<CR>
 
 " s:split_line_at_url_under_cursor() {{{4
 function! s:split_line_at_url_under_cursor() abort
@@ -2909,13 +2909,9 @@ function! s:replace_destination_with_link(with_title, lnum, parts) abort
   call cursor(a:lnum, l:col)
 endfunction
 
-" feat: link replacement of URL under cursor (with title) (normal mode) {{{3
-" mappings {{{4
-nnoremap <silent> <Plug>(mda-link-replace-title) :<C-u>call <SID>md_link_replace_url_under_cursor('with_title')<CR>
-
-" feat: link replacement of selected destination (without title) (visual mode) {{{3
-" s:md_link_replace_selected_destination() {{{4
-function! s:md_link_replace_selected_destination(title_option) abort
+" feat: link wrapping of selected destination (visual mode) {{{3
+" s:md_link_wrap_selected_destination() {{{4
+function! s:md_link_wrap_selected_destination(title_option) abort
   let l:with_title = a:title_option ==# s:WITH_TITLE
   let l:Replace_func = function(
         \ 's:replace_destination_with_link', [l:with_title])
@@ -2923,7 +2919,7 @@ function! s:md_link_replace_selected_destination(title_option) abort
   call s:replace_selected_destinations(l:Replace_func)
 endfunction
 
-xnoremap <silent> <Plug>(mda-link-replace-no-title) :<C-u>call <SID>md_link_replace_selected_destination('without_title')<CR>
+xnoremap <silent> <Plug>(mda-link-wrap) :<C-u>call <SID>md_link_wrap_selected_destination('without_title')<CR>
 
 " s:replace_selected_destinations() {{{4
 function! s:replace_selected_destinations(Replace_func) abort
@@ -3013,9 +3009,13 @@ function! s:get_selected_url(start_pos, end_pos) abort
         \ }
 endfunction
 
+" feat: link replacement of destination under cursor (with title) (normal mode) {{{3
+" mappings {{{4
+nnoremap <silent> <Plug>(mda-link-replace-auto) :<C-u>call <SID>md_link_wrap_destination_under_cursor('with_title')<CR>
+
 " feat: link replacement of selected destination (with title) (visual mode) {{{3
 " mappings {{{4
-xnoremap <silent> <Plug>(mda-link-replace-title) :<C-u>call <SID>md_link_replace_selected_destination('with_title')<CR>
+xnoremap <silent> <Plug>(mda-link-replace) :<C-u>call <SID>md_link_wrap_selected_destination('with_title')<CR>
 
 " feat: link text wrapping (normal mode) {{{3
 " s:md_link_wrap_link_text_in_normal_mode() {{{4
