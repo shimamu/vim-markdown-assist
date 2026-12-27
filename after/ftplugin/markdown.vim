@@ -147,6 +147,7 @@ if get(g:, 'markdown_assist_enable_default_mappings', 1)
   nmap <buffer> [mda-ln]w <Plug>(mda-link-wrap)
   nmap <buffer> [mda-ln]W <Plug>(mda-link-wrap-auto)
   xmap <buffer> [mda-ln]w <Plug>(mda-link-wrap)
+  nmap <buffer> [mda-ln]r <Plug>(mda-link-replace)
   nmap <buffer> [mda-ln]R <Plug>(mda-link-replace-auto)
   xmap <buffer> [mda-ln]r <Plug>(mda-link-replace)
 
@@ -3029,6 +3030,32 @@ function! s:get_selected_url(start_pos, end_pos) abort
         \ 'url': l:url,
         \ 'suffix': strpart(l:line, l:end_col),
         \ }
+endfunction
+
+" feat: link replacement (with title) (normal mode) {{{3
+" s:md_link_replace_in_normal_mode() {{{4
+function! s:md_link_replace_in_normal_mode(type) abort
+  call s:wrap_text_in_normal_mode(a:type, s:MD_LINK_MARKER, function('s:insert_link_replace_wrapper'))
+endfunction
+
+nnoremap <silent> <Plug>(mda-link-replace) :<C-u>set operatorfunc=<SID>md_link_replace_in_normal_mode<CR>g@
+
+" s:insert_link_replace_wrapper() {{{4
+function! s:insert_link_replace_wrapper(line, start_byte_idx, end_byte_idx, wrapper, mode) abort
+  let l:middle = strpart(
+        \ a:line, a:start_byte_idx,
+        \ a:end_byte_idx - a:start_byte_idx)
+
+  let l:title = s:get_url_title(l:middle)
+
+  let l:wrapper = {
+        \ 'start': '[' . l:title . '](',
+        \ 'end': ')',
+        \ }
+
+  return s:insert_wrapper(
+        \ a:line, a:start_byte_idx, a:end_byte_idx,
+        \ l:wrapper, a:mode)
 endfunction
 
 " feat: link replacement of destination under cursor (with title) (normal mode) {{{3
