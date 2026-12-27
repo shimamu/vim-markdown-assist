@@ -2861,8 +2861,8 @@ nnoremap <silent> <Plug>(mda-link-reg-title-after) :<C-u>call <SID>md_link_inser
 " feat: link wrapping (normal mode) {{{3
 " constants {{{4
 let s:MD_LINK_MARKER = {
-      \ 'start': '()[',
-      \ 'end': ']',
+      \ 'start': '[](',
+      \ 'end': ')',
       \ }
 
 " s:md_link_wrap_in_normal_mode() {{{4
