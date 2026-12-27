@@ -2881,7 +2881,7 @@ nnoremap <silent> <Plug>(mda-link-wrap) :<C-u>set operatorfunc=<SID>md_link_wrap
 function! s:md_link_wrap_destination_under_cursor(title_option) abort
   let l:with_title = a:title_option ==# s:WITH_TITLE
 
-  let l:parts = s:split_line_at_url_under_cursor()
+  let l:parts = s:split_line_at_destination_under_cursor()
 
   if empty(l:parts)
     return
@@ -2893,34 +2893,40 @@ endfunction
 
 nnoremap <silent> <Plug>(mda-link-wrap-auto) :<C-u>call <SID>md_link_wrap_destination_under_cursor('without_title')<CR>
 
-" s:split_line_at_url_under_cursor() {{{4
-function! s:split_line_at_url_under_cursor() abort
+" s:split_line_at_destination_under_cursor() {{{4
+function! s:split_line_at_destination_under_cursor() abort
   let l:line = getline('.')
-  let l:matches = s:find_url(l:line)
+  let l:search_start = 0
 
-  if l:matches[1] < 0
-    return {}
-  endif
+  while 1
+    let l:matches = s:find_destination(l:line, l:search_start)
 
-  let l:start_col = s:to_col(l:matches[1])
-  let l:end_col = l:matches[2]
-  let l:url = l:matches[0]
+    if l:matches[1] < 0
+      return {}
+    endif
 
-  " Check whether the cursor is inside the URL
-  if col('.') < l:start_col || l:end_col < col('.')
-    return {}
-  endif
+    let l:start_col = s:to_col(l:matches[1])
+    let l:end_col = l:matches[2]
 
-  return {
-        \ 'prefix': strpart(l:line, 0, l:matches[1]),
-        \ 'url': l:url,
-        \ 'suffix': strpart(l:line, l:matches[2]),
-        \ }
+    " Check whether the cursor is inside the destination
+    if l:start_col <= col('.') && col('.') <= l:end_col
+      return {
+            \ 'prefix': strpart(l:line, 0, l:matches[1]),
+            \ 'url': l:matches[0],
+            \ 'suffix': strpart(l:line, l:end_col),
+            \ }
+    endif
+
+    let l:search_start = l:end_col
+  endwhile
 endfunction
 
-" s:find_url() {{{4
-function! s:find_url(text) abort
-  return matchstrpos(a:text, '\vhttps?://[A-Za-z0-9._~:/?#\[\]@!$&''()*+,;=%-]+')
+" s:find_destination() {{{4
+function! s:find_destination(text, start) abort
+  return matchstrpos(
+        \ a:text,
+        \ '\vhttps?://[A-Za-z0-9._~:/?#\[\]@!$&''()*+,;=%-]+',
+        \ a:start)
 endfunction
 
 " s:replace_destination_with_link() {{{4
@@ -3177,7 +3183,7 @@ nnoremap <silent> <Plug>(mda-img-wrap) :<C-u>set operatorfunc=<SID>md_image_wrap
 " feat: image wrapping of destination under cursor (normal mode) {{{3
 " s:md_image_wrap_destination_under_cursor() {{{4
 function! s:md_image_wrap_destination_under_cursor() abort
-  let l:parts = s:split_line_at_url_under_cursor()
+  let l:parts = s:split_line_at_destination_under_cursor()
 
   if empty(l:parts)
     return
@@ -3228,7 +3234,7 @@ nnoremap <silent> <Plug>(mda-auto-link-wrap) :<C-u>set operatorfunc=<SID>md_auto
 " feat: url wrapping of destination under cursor (normal mode) {{{3
 " s:md_auto_link_wrap_destination_under_cursor() {{{4
 function! s:md_auto_link_wrap_destination_under_cursor() abort
-  let l:parts = s:split_line_at_url_under_cursor()
+  let l:parts = s:split_line_at_destination_under_cursor()
 
   if empty(l:parts)
     return
