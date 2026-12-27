@@ -169,8 +169,10 @@ if get(g:, 'markdown_assist_enable_default_mappings', 1)
   xmap <buffer> [mda-im]w <Plug>(mda-img-wrap)
 
   nmap [mda]a [mda-al]
+  xmap [mda]a [mda-al]
   nmap <buffer> [mda-al]w <Plug>(mda-auto-link-wrap)
   nmap <buffer> [mda-al]W <Plug>(mda-auto-link-wrap-auto)
+  xmap <buffer> [mda-al]w <Plug>(mda-auto-link-wrap)
 endif
 
 " Local options {{{1
@@ -3232,16 +3234,29 @@ function! s:md_auto_link_wrap_destination_under_cursor() abort
     return
   endif
 
-  let l:lnum = line('.')
-  let l:line = l:parts.prefix . '<' . l:parts.url . '>' . l:parts.suffix
-
-  call setline(l:lnum, l:line)
-
-  let l:col = s:next(col('.'))
-  call cursor(l:lnum, l:col)
+  call s:replace_destination_with_auto_link(
+        \ line('.'), l:parts)
 endfunction
 
 nnoremap <silent> <Plug>(mda-auto-link-wrap-auto) :<C-u>call <SID>md_auto_link_wrap_destination_under_cursor()<CR>
+
+" s:replace_destination_with_auto_link() {{{4
+function! s:replace_destination_with_auto_link(lnum, parts) abort
+  let l:line = a:parts.prefix . '<' . a:parts.url . '>' . a:parts.suffix
+
+  call setline(a:lnum, l:line)
+
+  let l:col = s:next(col('.'))
+  call cursor(a:lnum, l:col)
+endfunction
+
+" feat: url wrapping of selected destination (visual mode) {{{3
+function! s:md_auto_link_wrap_selected_destination() abort
+  call s:replace_selected_destinations(
+        \ function('s:replace_destination_with_auto_link'))
+endfunction
+
+xnoremap <silent> <Plug>(mda-auto-link-wrap) :<C-u>call <SID>md_auto_link_wrap_selected_destination()<CR>
 
 " Utility functions {{{1
 " Definitions {{{2
