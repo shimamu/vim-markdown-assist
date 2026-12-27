@@ -164,6 +164,7 @@ if get(g:, 'markdown_assist_enable_default_mappings', 1)
   nmap <buffer> [mda-im]a <Plug>(mda-img-clip-after)
   nmap <buffer> [mda-im]P <Plug>(mda-img-reg-before)
   nmap <buffer> [mda-im]p <Plug>(mda-img-reg-after)
+  nmap <buffer> [mda-im]w <Plug>(mda-img-wrap)
   nmap <buffer> [mda-im]W <Plug>(mda-img-wrap-auto)
   xmap <buffer> [mda-im]w <Plug>(mda-img-wrap)
 
@@ -3155,6 +3156,20 @@ nnoremap <silent> <Plug>(mda-img-reg-before) :<C-u>call <SID>md_image_insert('re
 " feat: image insertion (register, without title, after cursor) (normal mode) {{{3
 " mappings {{{4
 nnoremap <silent> <Plug>(mda-img-reg-after) :<C-u>call <SID>md_image_insert('register', 'after_cursor')<CR>
+
+" feat: image wrapping (normal mode) {{{3
+" constants {{{4
+let s:MD_IMAGE_MARKER = {
+      \ 'start': '![](',
+      \ 'end': ')',
+      \ }
+
+" s:md_image_wrap_in_normal_mode() {{{4
+function! s:md_image_wrap_in_normal_mode(type) abort
+  call s:wrap_text_in_normal_mode(a:type, s:MD_IMAGE_MARKER)
+endfunction
+
+nnoremap <silent> <Plug>(mda-img-wrap) :<C-u>set operatorfunc=<SID>md_image_wrap_in_normal_mode<CR>g@
 
 " feat: image wrapping of destination under cursor (normal mode) {{{3
 " s:md_image_wrap_destination_under_cursor() {{{4
