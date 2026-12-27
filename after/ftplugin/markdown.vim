@@ -162,8 +162,8 @@ if get(g:, 'markdown_assist_enable_default_mappings', 1)
   nmap <buffer> [mda-im]a <Plug>(mda-img-clip-after)
   nmap <buffer> [mda-im]P <Plug>(mda-img-reg-before)
   nmap <buffer> [mda-im]p <Plug>(mda-img-reg-after)
-  nmap <buffer> [mda-im]w <Plug>(mda-img-replace)
-  xmap <buffer> [mda-im]w <Plug>(mda-img-replace)
+  nmap <buffer> [mda-im]W <Plug>(mda-img-wrap-auto)
+  xmap <buffer> [mda-im]w <Plug>(mda-img-wrap)
 
   nmap [mda]a [mda-al]
   nmap <buffer> [mda-al]w <Plug>(mda-auto-link-wrap)
@@ -3107,8 +3107,9 @@ nnoremap <silent> <Plug>(mda-img-reg-before) :<C-u>call <SID>md_image_insert('re
 " mappings {{{4
 nnoremap <silent> <Plug>(mda-img-reg-after) :<C-u>call <SID>md_image_insert('register', 'after_cursor')<CR>
 
-" feat: image replacement of URL under cursor (without title) (normal mode) {{{3
-function! s:md_image_replace_url_under_cursor() abort
+" feat: image wrapping of destination under cursor (normal mode) {{{3
+" s:md_image_wrap_destination_under_cursor() {{{4
+function! s:md_image_wrap_destination_under_cursor() abort
   let l:parts = s:split_line_at_url_under_cursor()
 
   if empty(l:parts)
@@ -3119,7 +3120,7 @@ function! s:md_image_replace_url_under_cursor() abort
         \ line('.'), l:parts)
 endfunction
 
-nnoremap <silent> <Plug>(mda-img-replace) :<C-u>call <SID>md_image_replace_url_under_cursor()<CR>
+nnoremap <silent> <Plug>(mda-img-wrap-auto) :<C-u>call <SID>md_image_wrap_destination_under_cursor()<CR>
 
 " s:replace_destination_with_image() {{{4
 function! s:replace_destination_with_image(lnum, parts) abort
@@ -3133,14 +3134,14 @@ function! s:replace_destination_with_image(lnum, parts) abort
   call cursor(a:lnum, l:col)
 endfunction
 
-" feat: image replacement of selected destination (without title) (visual mode) {{{3
-" s:md_image_replace_selected_destination() {{{4
-function! s:md_image_replace_selected_destination() abort
+" feat: image wrapping of selected destination (visual mode) {{{3
+" s:md_image_wrap_selected_destination() {{{4
+function! s:md_image_wrap_selected_destination() abort
   call s:replace_selected_destinations(
         \ function('s:replace_destination_with_image'))
 endfunction
 
-xnoremap <silent> <Plug>(mda-img-replace) :<C-u>call <SID>md_image_replace_selected_destination()<CR>
+xnoremap <silent> <Plug>(mda-img-wrap) :<C-u>call <SID>md_image_wrap_selected_destination()<CR>
 
 " 6.8 Autolinks {{{2
 " feat: url wrapping under cursor (normal mode) {{{3
