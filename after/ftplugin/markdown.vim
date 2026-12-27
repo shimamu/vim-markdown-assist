@@ -169,7 +169,7 @@ if get(g:, 'markdown_assist_enable_default_mappings', 1)
   xmap <buffer> [mda-im]w <Plug>(mda-img-wrap)
 
   nmap [mda]a [mda-al]
-  nmap <buffer> [mda-al]w <Plug>(mda-auto-link-wrap)
+  nmap <buffer> [mda-al]W <Plug>(mda-auto-link-wrap-auto)
 endif
 
 " Local options {{{1
@@ -3208,9 +3208,9 @@ endfunction
 xnoremap <silent> <Plug>(mda-img-wrap) :<C-u>call <SID>md_image_wrap_selected_destination()<CR>
 
 " 6.8 Autolinks {{{2
-" feat: url wrapping under cursor (normal mode) {{{3
-" s:md_auto_link_wrap() {{{4
-function! s:md_auto_link_wrap() abort
+" feat: url wrapping of destination under cursor (normal mode) {{{3
+" s:md_auto_link_wrap_destination_under_cursor() {{{4
+function! s:md_auto_link_wrap_destination_under_cursor() abort
   let l:parts = s:split_line_at_url_under_cursor()
 
   if empty(l:parts)
@@ -3226,7 +3226,7 @@ function! s:md_auto_link_wrap() abort
   call cursor(l:lnum, l:col)
 endfunction
 
-nnoremap <silent> <Plug>(mda-auto-link-wrap) :<C-u>call <SID>md_auto_link_wrap()<CR>
+nnoremap <silent> <Plug>(mda-auto-link-wrap-auto) :<C-u>call <SID>md_auto_link_wrap_destination_under_cursor()<CR>
 
 " Utility functions {{{1
 " Definitions {{{2
