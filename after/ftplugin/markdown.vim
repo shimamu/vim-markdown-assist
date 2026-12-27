@@ -144,6 +144,7 @@ if get(g:, 'markdown_assist_enable_default_mappings', 1)
   " nmap <buffer> <Leader>maPP <Plug>(mda-link-reg-no-title-after)
   nmap <buffer> [mda-ln]P <Plug>(mda-link-reg-title-before)
   nmap <buffer> [mda-ln]p <Plug>(mda-link-reg-title-after)
+  nmap <buffer> [mda-ln]w <Plug>(mda-link-wrap)
   nmap <buffer> [mda-ln]W <Plug>(mda-link-wrap-auto)
   xmap <buffer> [mda-ln]w <Plug>(mda-link-wrap)
   nmap <buffer> [mda-ln]R <Plug>(mda-link-replace-auto)
@@ -2855,6 +2856,20 @@ nnoremap <silent> <Plug>(mda-link-reg-title-before) :<C-u>call <SID>md_link_inse
 " feat: link insertion (register, with title, after cursor) (normal mode) {{{3
 " mappings {{{4
 nnoremap <silent> <Plug>(mda-link-reg-title-after) :<C-u>call <SID>md_link_insert('register', 'with_title', 'after_cursor')<CR>
+
+" feat: link wrapping (normal mode) {{{3
+" constants {{{4
+let s:MD_LINK_MARKER = {
+      \ 'start': '()[',
+      \ 'end': ']',
+      \ }
+
+" s:md_link_wrap_in_normal_mode() {{{4
+function! s:md_link_wrap_in_normal_mode(type) abort
+  call s:wrap_text_in_normal_mode(a:type, s:MD_LINK_MARKER)
+endfunction
+
+nnoremap <silent> <Plug>(mda-link-wrap) :<C-u>set operatorfunc=<SID>md_link_wrap_in_normal_mode<CR>g@
 
 " feat: link wrapping of destination under cursor (normal mode) {{{3
 " s:md_link_wrap_destination_under_cursor() {{{4
