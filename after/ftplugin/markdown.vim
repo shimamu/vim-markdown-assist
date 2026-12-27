@@ -2446,21 +2446,24 @@ endfunction
 xnoremap <silent> <Plug>(mda-code-wrap) :<C-u>call <SID>md_code_span_wrap_in_visual_mode()<CR>
 
 " s:wrap_text_in_normal_mode() {{{4
-function! s:wrap_text_in_normal_mode(type, wrapper) abort
+function! s:wrap_text_in_normal_mode(type, wrapper, ...) abort
+  let l:Insert_wrapper_func = a:0 > 0
+        \ ? a:1
+        \ : function('s:insert_wrapper')
   let l:start_pos = getpos("'[")
   let l:end_pos = getpos("']")
 
   if a:type ==# 'char'
-    call s:wrap_text_char(l:start_pos, l:end_pos, a:wrapper)
+    call s:wrap_text_char(l:start_pos, l:end_pos, a:wrapper, l:Insert_wrapper_func)
   elseif a:type ==# 'line'
-    call s:wrap_text_line(l:start_pos, l:end_pos, a:wrapper)
+    call s:wrap_text_line(l:start_pos, l:end_pos, a:wrapper, l:Insert_wrapper_func)
   elseif a:type ==# 'block'
-    call s:wrap_text_block(l:start_pos, l:end_pos, a:wrapper)
+    call s:wrap_text_block(l:start_pos, l:end_pos, a:wrapper, l:Insert_wrapper_func)
   endif
 endfunction
 
 " s:wrap_text_char() {{{4
-function! s:wrap_text_char(start_pos, end_pos, wrapper) abort
+function! s:wrap_text_char(start_pos, end_pos, wrapper, Insert_wrapper_func) abort
   let l:start_lnum = a:start_pos[1]
   let l:start_col = a:start_pos[2]
   let l:end_lnum = a:end_pos[1]
@@ -2474,18 +2477,18 @@ function! s:wrap_text_char(start_pos, end_pos, wrapper) abort
   let l:end_byte_idx = s:to_byte_idx(l:end_col) + strlen(l:end_char)
 
   if l:start_lnum == l:end_lnum
-    let l:new_line = s:insert_wrapper(
-          \ l:start_line, s:to_byte_idx(l:start_col), l:end_byte_idx, a:wrapper, 'both')
+    let l:new_line = call(a:Insert_wrapper_func, [
+          \ l:start_line, s:to_byte_idx(l:start_col), l:end_byte_idx, a:wrapper, 'both'])
 
     call setline(l:start_lnum, l:new_line)
   else
     let l:new_lines = getline(l:start_lnum, l:end_lnum)
 
-    let l:new_lines[0] = s:insert_wrapper(
-          \ l:start_line, s:to_byte_idx(l:start_col), strlen(l:start_line), a:wrapper, 'start')
+    let l:new_lines[0] = call(a:Insert_wrapper_func, [
+          \ l:start_line, s:to_byte_idx(l:start_col), strlen(l:start_line), a:wrapper, 'start'])
 
-    let l:new_lines[-1] = s:insert_wrapper(
-          \ l:end_line, 0, l:end_byte_idx, a:wrapper, 'end')
+    let l:new_lines[-1] = call(a:Insert_wrapper_func, [
+          \ l:end_line, 0, l:end_byte_idx, a:wrapper, 'end'])
 
     call setline(l:start_lnum, l:new_lines)
   endif
@@ -2509,19 +2512,20 @@ function! s:insert_wrapper(line, start_byte_idx, end_byte_idx, wrapper, mode) ab
 endfunction
 
 " s:wrap_text_line() {{{4
-function! s:wrap_text_line(start_pos, end_pos, wrapper) abort
+function! s:wrap_text_line(start_pos, end_pos, wrapper, Insert_wrapper_func) abort
   let l:start_lnum = a:start_pos[1]
   let l:end_lnum = a:end_pos[1]
   let l:lines = getline(l:start_lnum, l:end_lnum)
 
-  let l:lines[0] = a:wrapper.start . l:lines[0]
+  let l:lines[0] = call(a:Insert_wrapper_func, [
+        \ l:lines[0], 0, s:to_idx(strlen(l:lines[0])), a:wrapper, 'start'])
   let l:lines[-1] .= a:wrapper.end
 
   call setline(l:start_lnum, l:lines)
 endfunction
 
 " s:wrap_text_block() {{{4
-function! s:wrap_text_block(start_pos, end_pos, wrapper) abort
+function! s:wrap_text_block(start_pos, end_pos, wrapper, Insert_wrapper_func) abort
   let l:start_lnum = a:start_pos[1]
   let l:end_lnum = a:end_pos[1]
 
@@ -2548,25 +2552,28 @@ function! s:wrap_text_block(start_pos, end_pos, wrapper) abort
     let l:last_char = matchstr(strpart(l:line, s:to_byte_idx(l:end_col)), '^.')
     let l:end_byte_idx = s:to_byte_idx(l:end_col) + strlen(l:last_char)
 
-    let l:new_lines[l:line_idx] = s:insert_wrapper(
-          \ l:line, s:to_byte_idx(l:start_col), l:end_byte_idx, a:wrapper, 'both')
+    let l:new_lines[l:line_idx] = call(a:Insert_wrapper_func, [
+          \ l:line, s:to_byte_idx(l:start_col), l:end_byte_idx, a:wrapper, 'both'])
   endfor
 
   call setline(l:start_lnum, l:new_lines)
 endfunction
 
 " s:wrap_text_in_visual_mode() {{{4
-function! s:wrap_text_in_visual_mode(wrapper) abort
+function! s:wrap_text_in_visual_mode(wrapper, ...) abort
+  let l:Insert_wrapper_func = a:0 > 0
+        \ ? a:1
+        \ : function('s:insert_wrapper')
   let l:start_pos = getpos("'<")
   let l:end_pos = getpos("'>")
   let l:mode = visualmode()
 
   if l:mode ==# "\<C-V>"
-    call s:wrap_text_block(l:start_pos, l:end_pos, a:wrapper)
+    call s:wrap_text_block(l:start_pos, l:end_pos, a:wrapper, l:Insert_wrapper_func)
   elseif l:mode ==# 'V'
-    call s:wrap_text_line(l:start_pos, l:end_pos, a:wrapper)
+    call s:wrap_text_line(l:start_pos, l:end_pos, a:wrapper, l:Insert_wrapper_func)
   else
-    call s:wrap_text_char(l:start_pos, l:end_pos, a:wrapper)
+    call s:wrap_text_char(l:start_pos, l:end_pos, a:wrapper, l:Insert_wrapper_func)
   endif
 endfunction
 
