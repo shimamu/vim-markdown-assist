@@ -2896,37 +2896,51 @@ nnoremap <silent> <Plug>(mda-link-wrap-auto) :<C-u>call <SID>md_link_wrap_destin
 " s:split_line_at_destination_under_cursor() {{{4
 function! s:split_line_at_destination_under_cursor() abort
   let l:line = getline('.')
-  let l:search_start = 0
+  let l:col = col('.')
+  let l:search_start = 1
+  let l:matches = s:find_destination(l:line, l:search_start, l:col)
 
-  while 1
-    let l:matches = s:find_destination(l:line, l:search_start)
+  if empty(l:matches)
+    return {}
+  endif
 
-    if l:matches[1] < 0
-      return {}
-    endif
+  let l:end_byte_idx = l:matches[2]
 
-    let l:start_col = s:to_col(l:matches[1])
-    let l:end_col = l:matches[2]
-
-    " Check whether the cursor is inside the destination
-    if l:start_col <= col('.') && col('.') <= l:end_col
-      return {
-            \ 'prefix': strpart(l:line, 0, l:matches[1]),
-            \ 'url': l:matches[0],
-            \ 'suffix': strpart(l:line, l:end_col),
-            \ }
-    endif
-
-    let l:search_start = l:end_col
-  endwhile
+  return {
+        \ 'prefix': strpart(l:line, 0, l:matches[1]),
+        \ 'url': l:matches[0],
+        \ 'suffix': strpart(l:line, l:end_byte_idx),
+        \ }
 endfunction
 
 " s:find_destination() {{{4
-function! s:find_destination(text, start) abort
-  return matchstrpos(
-        \ a:text,
+function! s:find_destination(text, start_col, cursor_col) abort
+  let l:patterns = [
         \ '\vhttps?://[A-Za-z0-9._~:/?#\[\]@!$&''()*+,;=%-]+',
-        \ a:start)
+        \ '[^[:space:]<>()]\+',
+        \ ]
+  let l:best_match = []
+  let l:best_start_col = 0
+
+  for l:pattern in l:patterns
+    let l:match = matchstrpos(a:text, l:pattern, s:to_idx(a:start_col))
+
+    while l:match[1] >= 0
+      let l:start_col = s:to_col(l:match[1])
+      let l:end_col = l:match[2]
+
+      if l:start_col <= a:cursor_col
+            \ && a:cursor_col <= l:end_col
+            \ && l:best_start_col < l:start_col
+        let l:best_match = l:match
+        let l:best_start_col = l:start_col
+      endif
+
+      let l:match = matchstrpos(a:text, l:pattern, l:match[2])
+    endwhile
+  endfor
+
+  return l:best_match
 endfunction
 
 " s:replace_destination_with_link() {{{4
